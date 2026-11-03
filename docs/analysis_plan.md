@@ -163,3 +163,5 @@ Counts must match exactly. Other results must match to 3 decimal places, or the 
 
 
 | 2026-11-03 | Keep one copy of the 8 flights with matching date, airline, tail number, route, and scheduled departure. | These appear to be repeated records. None depart from a study airport. | Flight counts only. No model results or outcomes. |
+
+| 2026-11-03 | Define scheduled time blocks: morning 05:00–11:59, afternoon 12:00–16:59, evening 17:00–21:59, night 22:00–04:59. Check proportional hazards on a 50,000-flight random sample. | The plan needed exact definitions before the Cox model could run. | Fake test data only. No real survival results. |
