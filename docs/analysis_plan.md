@@ -159,5 +159,7 @@ Counts must match exactly. Other results must match to 3 decimal places, or the 
 ## 9. Deviation log
 
 | Date | Change | Reason | Results seen before change? |
-|---|---|---|---|
-| | | | |
+| 2026-11-03 | Remove Endeavor Air (`9E`) from the forecast population and predictor network in all periods. | `9E` disappears from BTS reporting after 2024, which would create inconsistent training, testing, and airport-count features. | Flight counts only. No model results or outcomes by airline. |
+
+
+| 2026-11-03 | Keep one copy of the 8 flights with matching date, airline, tail number, route, and scheduled departure. | These appear to be repeated records. None depart from a study airport. | Flight counts only. No model results or outcomes. |
