@@ -1,0 +1,10 @@
+window,at_risk,departures,comparison,hazard_ratio,lower_95,upper_95
+0-15 min,935674,722229,afternoon vs morning,0.708,0.704,0.712
+0-15 min,935674,722229,evening vs morning,0.563,0.56,0.566
+0-15 min,935674,722229,night vs morning,0.508,0.496,0.52
+15-60 min,213445,115360,afternoon vs morning,1.021,1.006,1.037
+15-60 min,213445,115360,evening vs morning,0.886,0.873,0.899
+15-60 min,213445,115360,night vs morning,0.857,0.821,0.895
+60-1440 min,98085,78069,afternoon vs morning,1.18,1.157,1.204
+60-1440 min,98085,78069,evening vs morning,1.202,1.18,1.224
+60-1440 min,98085,78069,night vs morning,1.236,1.179,1.297
