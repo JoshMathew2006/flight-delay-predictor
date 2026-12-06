@@ -1,0 +1,12 @@
+# Local DuckDB settings. Paths are relative to the dbt/ folder.
+flight_delay:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/derived/dbt.duckdb
+      external_root: ../data/derived
+      threads: 1
+      settings:
+        memory_limit: 4GB
+        preserve_insertion_order: false

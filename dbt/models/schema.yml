@@ -1,0 +1,30 @@
+models:
+  - name: flight_network
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]
+
+  - name: adflight
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]
+      - name: OUTCOME
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [UNDER_30, LATE_30_PLUS, CANCELLED]
+      - name: SPLIT
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [TRAIN, TUNE, TEST]
+
+  - name: adtte
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]
+      - name: SPLIT
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [TRAIN, TUNE, TEST]

@@ -1,0 +1,13 @@
+name: flight_delay
+version: "1.0"
+profile: flight_delay
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  flight_delay:
+    # Save each table as a Parquet file. The folder is external_root in profiles.yml.
+    +materialized: external
+    +options:
+      compression: zstd

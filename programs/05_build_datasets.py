@@ -64,7 +64,9 @@ def main():
                        row_number() OVER (
                            PARTITION BY FL_DATE, OP_UNIQUE_CARRIER, TAIL_NUM,
                                         ORIGIN, DEST, CRS_DEP_TIME
-                           ORDER BY DEP_TIME, ARR_TIME
+                           ORDER BY DEP_TIME, ARR_TIME, DEP_DELAY_NEW, ARR_DELAY_NEW,
+                                    CRS_ARR_TIME, DISTANCE, CANCELLED,
+                                    CANCELLATION_CODE, DIVERTED
                        ) AS COPY_NUMBER
                 FROM typed
             )

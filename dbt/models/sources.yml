@@ -1,0 +1,8 @@
+sources:
+  - name: bts
+    tables:
+      - name: flights
+        description: Monthly BTS on-time files. Every column is text.
+        config:
+          meta:
+            external_location: "../data/derived/flights/flights_*.parquet"
