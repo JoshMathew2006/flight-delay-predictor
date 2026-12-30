@@ -8,5 +8,7 @@ flight_delay:
       external_root: ../data/derived
       threads: 1
       settings:
-        memory_limit: 4GB
+        memory_limit: 8GB
+        # When DuckDB runs out of memory it writes to this folder instead of Windows swapping.
+        temp_directory: ../data/tmp
         preserve_insertion_order: false

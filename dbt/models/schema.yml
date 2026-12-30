@@ -28,3 +28,13 @@ models:
           - accepted_values:
               arguments:
                 values: [TRAIN, TUNE, TEST]
+
+  - name: legs
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]
+
+  - name: early_features
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]

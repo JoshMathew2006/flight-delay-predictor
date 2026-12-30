@@ -54,3 +54,9 @@ leave 30+ minutes late, or are cancelled. Forecasts are made 7 days before and
 2. Do only the next unchecked session in docs/project_plan.md.
 3. List the changed files and the command for me to run.
 4. Stop.
+
+- At the end of every session, update a "## Status" section at the top of
+  docs/project_plan.md: last session done, last dbt build result (pass count, key row
+  counts), open issues, and the exact next step. Keep it under 10 lines.
+- Check off the session in the Sessions table only after I confirm the build passed.
+- End every session reply with a 3-line summary: done / I need to run / next session.

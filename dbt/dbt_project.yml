@@ -11,3 +11,11 @@ models:
     +materialized: external
     +options:
       compression: zstd
+
+# Small lookup tables in dbt/seeds/, loaded into DuckDB by dbt build.
+seeds:
+  flight_delay:
+    airport_tz:
+      +column_types: {IATA: varchar, TZ: varchar}
+    federal_holidays:
+      +column_types: {HOLIDAY_DATE: date, HOLIDAY: varchar}

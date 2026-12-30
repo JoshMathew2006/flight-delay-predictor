@@ -1,5 +1,12 @@
 # Flight Delay Predictor: Project Plan
 
+## Status
+- Last session done: 2 (early features), 2026-12-30
+- Last dbt build: PASS=21; early_features 1,700,525 rows (matches adflight)
+- Open issues: analysis plan paragraph after the deviation log needs a blank line before it,
+  or it renders as a table row
+- Next step: Session 3, same-day features (plane links, 3-hour airport rates, leakage tests)
+
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
 1. leaves under 30 minutes late
@@ -44,7 +51,7 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 | # | Session | Result | Status |
 |---|---|---|---|
 | 1 | dbt setup + clean data | dbt rebuilds flight_network, adflight, adtte with tests; 1,700,525 flights | [x] |
-| 2 | Early features | dbt models for UTC legs and 7-day predictors | [ ] |
+| 2 | Early features | dbt models for UTC legs and 7-day predictors | [x] |
 | 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [ ] |
 | 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [ ] |
 | 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [ ] |

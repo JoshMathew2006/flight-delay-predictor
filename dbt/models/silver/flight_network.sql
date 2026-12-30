@@ -6,8 +6,9 @@ WITH typed AS (
            )::DATE AS FL_DATE,
            trim(OP_UNIQUE_CARRIER) AS OP_UNIQUE_CARRIER,
            nullif(trim(TAIL_NUM), '') AS TAIL_NUM,
-           trim(ORIGIN) AS ORIGIN,
-           trim(DEST) AS DEST,
+           -- Palm Beach changed its code from PBI to DJT in Aug 2026. Keep one code for the airport.
+           CASE WHEN trim(ORIGIN) = 'DJT' THEN 'PBI' ELSE trim(ORIGIN) END AS ORIGIN,
+           CASE WHEN trim(DEST) = 'DJT' THEN 'PBI' ELSE trim(DEST) END AS DEST,
            try_cast(DISTANCE AS DOUBLE) AS DISTANCE,
            lpad(trim(CRS_DEP_TIME), 4, '0') AS CRS_DEP_TIME,
            lpad(trim(CRS_ARR_TIME), 4, '0') AS CRS_ARR_TIME,
