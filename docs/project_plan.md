@@ -1,14 +1,10 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 5 (final test, run once), 2026-12-30. Results in output/test_*.csv and plots
-- Last dbt build: `--select same_day_features+`, PASS=5; same_day_features 1,700,525 rows
-- TEST Brier: baseline 0.33674, early 0.32895, same_day 0.27116, early_sensitivity 0.32098
-- Early PASSES: beats baseline (diff -0.0078, CI -0.0108 to -0.0048); calibration 10/10/9
-- Same-day FAILS: beats early (diff -0.058, CI -0.065 to -0.051) but calibration 7/9/7
-- Sensitivity FAILS: beats early (diff -0.0080) but calibration 6/10/6
+- Last session done: 6 (R validation), 2026-12-30; all 40 rows match, evening HR 0.632092 in both R and Python
+- Results: TEST Brier baseline 0.33674, early 0.32895 (PASS), same-day 0.27116 (FAIL, calibration 7/9/7), early sensitivity 0.32098 (FAIL, 6/10/6); last dbt build PASS=5, same_day_features 1,700,525 rows
 - Open issues: early model stopped at 22 rounds (noted, not changed)
-- Next step: Session 6, R validation
+- Next step: Session 7, Streamlit app
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
@@ -58,7 +54,7 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 | 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [x] |
 | 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [x] |
 | 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [x] |
-| 6 | R validation | R rebuilds counts, departure percentages, and the evening HR; comparison table | [ ] |
+| 6 | R validation | R rebuilds counts, departure percentages, and the evening HR; comparison table | [x] |
 | 7 | Streamlit app | Browse 2026 flights, see early and same-day risk vs what happened | [ ] |
 | 8 | README + report | Methods, results, limitations, deviations | [ ] |
 | 9 | BigQuery + GitHub Actions (optional) | Cloud dbt target and monthly refresh | [ ] |
