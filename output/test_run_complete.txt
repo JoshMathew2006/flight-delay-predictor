@@ -1,0 +1,5 @@
+Final test run 2026-12-30T19:34:42.016361+00:00 UTC
+Model hashes verified against output\model_hashes.txt
+TEST flights: 306561, dates: 243, linked: 294575
+Unseen category values (treated as missing): {'OP_UNIQUE_CARRIER': 0, 'ORIGIN': 0, 'DEST': 260}
+Bootstrap draws: 2000, seed 2026

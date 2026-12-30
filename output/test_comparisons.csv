@@ -1,0 +1,5 @@
+model,comparison,role,brier_model,brier_comparison,difference,ci_lower,ci_upper,beats_comparison
+early,baseline,primary 1,0.32895,0.33674,-0.00779,-0.01082,-0.00481,True
+same_day,early,primary 2,0.27116,0.32895,-0.05779,-0.06518,-0.05117,True
+same_day,baseline,supporting,0.27116,0.33674,-0.06558,-0.07477,-0.05699,True
+early_sensitivity,early,sensitivity analysis,0.32098,0.32895,-0.00797,-0.00885,-0.00701,True

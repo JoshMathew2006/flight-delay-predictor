@@ -1,12 +1,14 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 5 script written (programs/13_final_test.py), not yet run, 2026-12-30
+- Last session done: 5 (final test, run once), 2026-12-30. Results in output/test_*.csv and plots
 - Last dbt build: `--select same_day_features+`, PASS=5; same_day_features 1,700,525 rows
-- TUNE Brier (calibrated, in-sample): baseline 0.29359, early 0.28846, same_day 0.23652,
-  early_sensitivity 0.28257. models-frozen tag exists (01c2dfa)
+- TEST Brier: baseline 0.33674, early 0.32895, same_day 0.27116, early_sensitivity 0.32098
+- Early PASSES: beats baseline (diff -0.0078, CI -0.0108 to -0.0048); calibration 10/10/9
+- Same-day FAILS: beats early (diff -0.058, CI -0.065 to -0.051) but calibration 7/9/7
+- Sensitivity FAILS: beats early (diff -0.0080) but calibration 6/10/6
 - Open issues: early model stopped at 22 rounds (noted, not changed)
-- Next step: run `python programs/13_final_test.py` once; review output/test_*.csv and plots
+- Next step: Session 6, R validation
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
@@ -55,7 +57,7 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 | 2 | Early features | dbt models for UTC legs and 7-day predictors | [x] |
 | 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [x] |
 | 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [x] |
-| 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [ ] |
+| 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [x] |
 | 6 | R validation | R rebuilds counts, departure percentages, and the evening HR; comparison table | [ ] |
 | 7 | Streamlit app | Browse 2026 flights, see early and same-day risk vs what happened | [ ] |
 | 8 | README + report | Methods, results, limitations, deviations | [ ] |

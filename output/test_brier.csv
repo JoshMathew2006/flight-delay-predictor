@@ -1,0 +1,5 @@
+model,test_flights,test_dates,brier,ci_lower,ci_upper
+baseline,306561,243,0.33674,0.30743,0.36792
+early,306561,243,0.32895,0.30196,0.35824
+same_day,306561,243,0.27116,0.24995,0.29385
+early_sensitivity,306561,243,0.32098,0.29389,0.35044

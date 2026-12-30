@@ -1,0 +1,4 @@
+model,comparison,role,beats_comparison,good_deciles_UNDER_30,good_deciles_LATE_30_PLUS,good_deciles_CANCELLED,calibration_ok,passes
+early,baseline,primary 1,True,10,10,9,True,True
+same_day,early,primary 2,True,7,9,7,False,False
+early_sensitivity,early,sensitivity analysis,True,6,10,6,False,False
