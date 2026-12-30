@@ -1,12 +1,12 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 4 (models), 2026-12-30. Hashes in output/model_hashes.txt
+- Last session done: 5 script written (programs/13_final_test.py), not yet run, 2026-12-30
 - Last dbt build: `--select same_day_features+`, PASS=5; same_day_features 1,700,525 rows
-- TUNE Brier (calibrated, in-sample; 458,290 flights): baseline 0.29359, early 0.28846
-  (uncal 0.29025), same_day 0.23652 (uncal 0.23872), early_sensitivity 0.28257 (uncal 0.28507)
-- Open issues: models-frozen tag not created yet
-- Next step: commit, tag models-frozen, then Session 5 (one-time 2026 test, with your OK)
+- TUNE Brier (calibrated, in-sample): baseline 0.29359, early 0.28846, same_day 0.23652,
+  early_sensitivity 0.28257. models-frozen tag exists (01c2dfa)
+- Open issues: early model stopped at 22 rounds (noted, not changed)
+- Next step: run `python programs/13_final_test.py` once; review output/test_*.csv and plots
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
