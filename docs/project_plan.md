@@ -1,11 +1,12 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 2 (early features), 2026-12-30
-- Last dbt build: PASS=21; early_features 1,700,525 rows (matches adflight)
-- Open issues: analysis plan paragraph after the deviation log needs a blank line before it,
-  or it renders as a table row
-- Next step: Session 3, same-day features (plane links, 3-hour airport rates, leakage tests)
+- Last session done: 4 (models), 2026-12-30. Hashes in output/model_hashes.txt
+- Last dbt build: `--select same_day_features+`, PASS=5; same_day_features 1,700,525 rows
+- TUNE Brier (calibrated, in-sample; 458,290 flights): baseline 0.29359, early 0.28846
+  (uncal 0.29025), same_day 0.23652 (uncal 0.23872), early_sensitivity 0.28257 (uncal 0.28507)
+- Open issues: models-frozen tag not created yet
+- Next step: commit, tag models-frozen, then Session 5 (one-time 2026 test, with your OK)
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
@@ -52,8 +53,8 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 |---|---|---|---|
 | 1 | dbt setup + clean data | dbt rebuilds flight_network, adflight, adtte with tests; 1,700,525 flights | [x] |
 | 2 | Early features | dbt models for UTC legs and 7-day predictors | [x] |
-| 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [ ] |
-| 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [ ] |
+| 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [x] |
+| 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [x] |
 | 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [ ] |
 | 6 | R validation | R rebuilds counts, departure percentages, and the evening HR; comparison table | [ ] |
 | 7 | Streamlit app | Browse 2026 flights, see early and same-day risk vs what happened | [ ] |

@@ -1,0 +1,13 @@
+model,num_leaves,min_child_samples,best_iteration,tune_brier_uncalibrated
+early,31,100,30,0.29036
+early,31,1000,26,0.29061
+early,127,100,23,0.29033
+early,127,1000,22,0.29025
+same_day,31,100,119,0.21234
+same_day,31,1000,116,0.21225
+same_day,127,100,76,0.21115
+same_day,127,1000,76,0.21127
+early_sensitivity,31,100,38,0.25904
+early_sensitivity,31,1000,43,0.25898
+early_sensitivity,127,100,35,0.25878
+early_sensitivity,127,1000,35,0.25874

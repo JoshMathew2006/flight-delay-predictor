@@ -38,3 +38,8 @@ models:
     columns:
       - name: FLIGHT_ID
         data_tests: [unique, not_null]
+
+  - name: same_day_features
+    columns:
+      - name: FLIGHT_ID
+        data_tests: [unique, not_null]

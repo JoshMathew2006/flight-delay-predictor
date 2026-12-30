@@ -1,0 +1,5 @@
+model,tune_flights,brier_uncalibrated,brier_calibrated
+baseline,458290,0.29359,
+early,458290,0.29025,0.28846
+same_day,458290,0.23872,0.23652
+early_sensitivity,458290,0.28507,0.28257
