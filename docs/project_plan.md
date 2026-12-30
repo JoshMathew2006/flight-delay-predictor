@@ -38,12 +38,12 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 - [x] Built adflight (1,700,525 forecast flights) and adtte
 - [x] Survival analysis: evening vs morning HR 0.63, proportional hazards violated
 - [x] Time-window sensitivity analysis: HR 0.56, 0.89, 1.20
-- [x] Feature SQL written in sql/ (not run yet)
+- [x] Feature SQL drafted (10_legs only); features are built directly in dbt
 
 ## Sessions
 | # | Session | Result | Status |
 |---|---|---|---|
-| 1 | dbt setup + clean data | dbt rebuilds flight_network, adflight, adtte with tests; 1,700,525 flights | [ ] |
+| 1 | dbt setup + clean data | dbt rebuilds flight_network, adflight, adtte with tests; 1,700,525 flights | [x] |
 | 2 | Early features | dbt models for UTC legs and 7-day predictors | [ ] |
 | 3 | Same-day features | dbt models for 3-hour predictors, plus leakage tests | [ ] |
 | 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [ ] |
