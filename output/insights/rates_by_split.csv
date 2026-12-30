@@ -1,0 +1,7 @@
+months,split,flights,on_time_pct,late_30_pct,cancelled_pct
+All months,TRAIN,935674,77.188,14.327,2.136
+All months,TUNE,458290,75.773,15.53,2.467
+All months,TEST,306561,73.009,15.802,4.8
+Jan-Aug,TRAIN,625284,74.502,16.031,2.751
+Jan-Aug,TUNE,302909,75.649,15.617,2.565
+Jan-Aug,TEST,306561,73.009,15.802,4.8

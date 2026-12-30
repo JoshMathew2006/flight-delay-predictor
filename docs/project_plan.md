@@ -1,10 +1,11 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 6 (R validation), 2026-12-30; all 40 rows match, evening HR 0.632092 in both R and Python
+- Last session done: 7 (Streamlit app), 2026-12-30; app/app.py written and restyled (theme, Plotly charts), not launched yet; exploratory Insights (programs/14) and What-if pages added after, not run yet
+- Session 6 R validation: all 40 rows match, evening HR 0.632092 in both R and Python
 - Results: TEST Brier baseline 0.33674, early 0.32895 (PASS), same-day 0.27116 (FAIL, calibration 7/9/7), early sensitivity 0.32098 (FAIL, 6/10/6); last dbt build PASS=5, same_day_features 1,700,525 rows
 - Open issues: early model stopped at 22 rounds (noted, not changed)
-- Next step: Session 7, Streamlit app
+- Next step: run python programs/14_insights.py, then python -m streamlit run app/app.py; confirm all four pages work, check off Session 7, then Session 8 (README + report)
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
