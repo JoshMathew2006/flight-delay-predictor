@@ -120,7 +120,7 @@ function Browser({ index }: { index: Index }) {
   const asked = params.get('date') ?? ''
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(asked) && asked >= index.firstDate && asked <= index.lastDate
   const date = valid ? asked : index.firstDate
-  const askedOrigin = params.get('from') ?? ''
+  const askedOrigin = params.get('airport') ?? params.get('from') ?? '' // older links used `from`
   const origin = askedOrigin in index.airports ? askedOrigin : 'EWR'
   const { data, failed } = useData<FlightRow[]>(`flights/${origin}/${date}.json`)
 
@@ -130,7 +130,7 @@ function Browser({ index }: { index: Index }) {
   const byAirline = airlines.includes(airline) ? airline : ''
   const byDest = dests.includes(dest) ? dest : ''
   const shown = data?.filter((f) => (!byAirline || f[1] === byAirline) && (!byDest || f[2] === byDest))
-  const go = (from: string, day: string) => setParams({ from, date: day }, { replace: true })
+  const go = (airport: string, day: string) => setParams({ airport, date: day }, { replace: true })
 
   return (
     <>

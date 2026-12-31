@@ -1,11 +1,11 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 7 (app), 2026-12-31; Streamlit app replaced by a static React site in web/, fed by programs/15_export_web_data.py (17.8 MB of JSON); What-if page dropped, Route Explorer added
+- Last session done: 7 (app), 2026-12-31; Streamlit app replaced by a static React site in web/, fed by programs/15_export_web_data.py (17.8 MB of JSON); What-if page dropped, Route Explorer added; Overview and Results reworded to lead with findings (no numbers changed); Overview hero map replaced by an interactive three.js globe (dotted oceans, outlined land, 12 arcs, brings the airports to the cursor)
 - Session 6 R validation: all 40 rows match, evening HR 0.632092 in both R and Python
 - Results: TEST Brier baseline 0.33674, early 0.32895 (PASS), same-day 0.27116 (FAIL, calibration 7/9/7), early sensitivity 0.32098 (FAIL, 6/10/6); last dbt build PASS=5, same_day_features 1,700,525 rows
 - Open issues: early model stopped at 22 rounds (noted, not changed)
-- Next step: run python programs/15_export_web_data.py, then npm install and npm run dev in web/; confirm all five pages work, check off Session 7, then Session 8 (README + report)
+- Next step: run python programs/15_export_web_data.py, then npm install (new packages for the globe) and npm run dev in web/; confirm all five pages work, check off Session 7, then Session 8 (README + report)
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:

@@ -27,6 +27,7 @@ html {
 }
 
 body {
+  overflow-x: clip; /* the hero globe runs past the right edge */
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -64,10 +65,36 @@ summary {
   outline: none;
 }
 
-/* Without motion, the hero shows one finished flight path. */
-.flight-plane {
-  offset-distance: 58%;
-  offset-rotate: auto;
+/* Study airports on the hero globe: a glowing dot, and dotted amber ripples around the highlighted one. */
+.globe-dot {
+  position: absolute;
+  border-radius: 50%;
+  inset: -3px auto auto -3px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px 1px var(--color-accent);
+}
+.globe-ripple {
+  position: absolute;
+  inset: -40px auto auto -40px;
+  width: 80px;
+  height: 80px;
+  max-width: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px #f5b301);
+}
+/* Zero-length dashes with round ends draw as dots. */
+.globe-ripple circle {
+  fill: none;
+  stroke: #f5b301;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+  transform: scale(0.6);
+}
+.globe-ripple circle + circle {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -84,26 +111,20 @@ summary {
     transition: clip-path 600ms ease-out;
   }
 
-  .flight-arc {
-    stroke-dasharray: 1;
-    animation: arc 9s both;
+  .globe-ripple circle {
+    animation: ripple 2.4s linear infinite both;
   }
-  .flight-plane {
-    animation: plane 9s both;
+  .globe-ripple circle:nth-child(2) {
+    animation-delay: -0.8s;
+  }
+  .globe-ripple circle:nth-child(3) {
+    animation-delay: -1.6s;
   }
 }
 
-@keyframes arc {
-  0% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
-  60% { stroke-dashoffset: 0; }
-  78% { opacity: 1; }
-  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
-}
-
-@keyframes plane {
-  0% { offset-distance: 0%; opacity: 0; animation-timing-function: ease-in-out; }
-  6% { opacity: 1; }
-  60% { offset-distance: 100%; }
-  66% { opacity: 1; }
-  78%, 100% { offset-distance: 100%; opacity: 0; }
+@keyframes ripple {
+  0% { transform: scale(0.2); opacity: 0; }
+  12% { opacity: 1; }
+  60% { opacity: 0.85; }
+  100% { transform: scale(1); opacity: 0; }
 }

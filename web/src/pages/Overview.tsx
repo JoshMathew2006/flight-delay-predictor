@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
-import { HeroMap } from '../components/HeroMap'
+import { HeroGlobe } from '../components/HeroGlobe'
 import { Eyebrow, Label, Loading, Num, Pending, Section } from '../components/ui'
 import type { Insights, Results } from '../lib/data'
 import { count, pct, useData } from '../lib/data'
@@ -9,18 +9,18 @@ import { CountUp } from '../lib/motion'
 // Loaded after the hero, because it brings in the chart library.
 const Findings = lazy(() => import('./Findings'))
 
-const STEPS: [string, string][] = [
-  ['Collect', 'I started with public US airline records from January 2023 to August 2026. They were cleaned and checked for errors.'],
-  ['Learn', 'A computer model looked for patterns in 2023-24 flights. Flights from 2025 were used only to fine-tune it.'],
-  ['Test once', 'Then the model was locked. It was tested a single time on 2026 flights, against a success test set in advance.'],
-  ['Double-check', 'The key counts and statistics were worked out again in a separate program, to catch mistakes.'],
+/** How the project was built, one checkable fact per point. */
+const builtPoints = (checks: string): [string, string][] => [
+  ['25.7M flights cleaned', 'US airline records from January 2023 to August 2026, cleaned with dbt and DuckDB and tested for errors.'],
+  ['Plan locked first', 'The analysis plan was locked and tagged before any results. Every later change is logged with its reason.'],
+  ['Checked for leaks', 'Every forecast was checked for information leaks, so it uses only what was known when it was made.'],
+  ['2026 tested once', 'The model learned from 2023-24 and was fine-tuned on 2025. Flights from 2026 stayed untouched until one final test.'],
+  [checks, 'R, a second programming language, rebuilt the key results independently: flight counts, departure curves and the time-of-day comparison.'],
 ]
 
 const GLOSSARY: [string, string, string][] = [
   ['Forecast error', 'Brier score', 'How far the forecast chances were from what happened, on average. 0 is perfect and 2 is the worst possible.'],
-  ['Do the percentages hold up?', 'calibration', 'Whether things given a 20% chance really happen about 20% of the time.'],
   ['Ranking accuracy', 'AUC', 'How often a model gives a higher risk to a flight that had the problem than to one that did not. 0.5 is a coin flip and 1 is perfect.'],
-  ['Risk groups', 'deciles', 'All flights sorted from lowest to highest forecast risk, then cut into 10 equal groups.'],
   ['Likely range', '95% confidence interval', 'A range showing how much a result could shift by chance, because some days are much worse than others.'],
   ['Pace of leaving', 'hazard ratio', 'How quickly one group of waiting flights leaves compared with another. 1 means the same pace. Below 1 means slower.'],
   ['Waiting curve', 'Kaplan-Meier curve', 'A line showing what share of flights is still waiting to leave as the minutes pass.'],
@@ -36,25 +36,50 @@ export default function Overview() {
   const insights = useData<Insights>('insights.json')
   const score = (model: string) => results.data?.brier.find((b) => b.model === model)
   const [average, dayOf] = [score('baseline'), score('same_day')]
+  const checked = results.data?.rValidation
   return (
     <>
       <div className="relative lg:min-h-[38rem]">
-        <HeroMap className="right-0 top-6 hidden w-[56rem] max-w-none lg:absolute lg:block xl:-right-16 [mask-image:linear-gradient(to_right,transparent_12%,black_52%)]" />
-        <div className="relative max-w-2xl pt-16 sm:pt-24 lg:pt-32">
+        <div className="pointer-events-none relative z-10 max-w-2xl pt-16 sm:pt-24 lg:pt-32">
           <Eyebrow>Newark · JFK · LaGuardia · Philadelphia</Eyebrow>
           <h1 className="display mt-6 text-[3.25rem] sm:text-7xl lg:text-[5.25rem]">
-            Day-of forecasts cut error{' '}
-            <span className="font-mono tracking-tighter text-accent">
+            How early can you tell if your flight will be delayed?
+          </h1>
+          <p className="mt-7 max-w-lg text-lg leading-relaxed text-ink">
+            A week ahead, barely. Three hours ahead, much better: knowing where the plane is cuts forecast error{' '}
+            <span className="font-mono text-accent">
               {average && dayOf ? <CountUp value={100 * (1 - dayOf.brier / average.brier)} format={(v) => pct(v, 0)} /> : <span className="invisible">00%</span>}
             </span>
-          </h1>
-          <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted">
+            .
+          </p>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-faint">
             Compared with a simple average of past flights, on{' '}
-            {average ? <Num className="text-ink">{count(average.test_flights)}</Num> : 'the'} flights from 2026.
+            {average ? <Num>{count(average.test_flights)}</Num> : 'the'} flights from 2026.
           </p>
         </div>
-        <HeroMap close className="mt-10 w-full lg:hidden [mask-image:linear-gradient(to_right,transparent,black_25%)]" />
+        <HeroGlobe insights={insights.data} className="mt-10 pb-10 lg:absolute lg:-right-36 lg:top-2 lg:mt-0 lg:pb-0 lg:w-[44rem] xl:-right-48" />
       </div>
+
+      <section>
+        <h2 className="display border-t border-line pb-12 pt-14 text-3xl sm:pt-20 sm:text-4xl">Key findings</h2>
+        {results.data && insights.data ? (
+          <Suspense fallback={<Loading />}><Findings results={results.data} insights={insights.data} /></Suspense>
+        ) : (
+          <Pending failed={results.failed || insights.failed} />
+        )}
+      </section>
+
+      <Section eyebrow="Method" title="How it was built">
+        <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          {builtPoints(checked ? `${checked.matched} of ${checked.checks} checks matched` : 'Double-checked in R').map(([title, body], i) => (
+            <li key={title}>
+              <Num className="text-sm text-accent">{i + 1}</Num>
+              <h3 className="mt-3 font-medium">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       <div className="grid gap-x-20 gap-y-6 border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
         <p className="text-xl leading-relaxed text-ink">
@@ -72,27 +97,6 @@ export default function Overview() {
           </p>
         </div>
       </div>
-
-      <section>
-        <h2 className="display border-t border-line pb-12 pt-14 text-3xl sm:pt-20 sm:text-4xl">Key findings</h2>
-        {results.data && insights.data ? (
-          <Suspense fallback={<Loading />}><Findings results={results.data} insights={insights.data} /></Suspense>
-        ) : (
-          <Pending failed={results.failed || insights.failed} />
-        )}
-      </section>
-
-      <Section eyebrow="Method" title="How it was built">
-        <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(([title, body], i) => (
-            <li key={title}>
-              <Num className="text-sm text-accent">{i + 1}</Num>
-              <h3 className="mt-3 font-medium">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
 
       <Section eyebrow="Reference" title="Glossary" intro="The technical terms used on this site, in plain words.">
         <dl className="grid gap-x-20 lg:grid-cols-2">

@@ -86,14 +86,6 @@ export function Pending({ failed }: { failed?: boolean }) {
   )
 }
 
-export function Tag({ children, accent = false }: { children: ReactNode; accent?: boolean }) {
-  return (
-    <span className={`whitespace-nowrap font-mono text-xs font-medium uppercase tracking-widest ${accent ? 'text-accent' : 'text-ink'}`}>
-      {children}
-    </span>
-  )
-}
-
 /** A row of buttons where one is always selected. */
 export function Choice<T extends string>({
   label,

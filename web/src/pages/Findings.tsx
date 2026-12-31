@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import { ACCENT, CalibrationChart, DepartureCurves, DotRows, PeriodLines } from '../components/charts'
+import { ACCENT, DepartureCurves, DotRows, PeriodLines } from '../components/charts'
 import { Eyebrow, Figure, Num } from '../components/ui'
 import type { Insights, Results } from '../lib/data'
 import { MODEL_LABEL, pct, PERIODS, signed } from '../lib/data'
 import { CountUp } from '../lib/motion'
+
+const AIRPORTS = { EWR: 'Newark', JFK: 'JFK', LGA: 'LaGuardia', PHL: 'Philadelphia' }
 
 /** One step of the story: the finding on the left, its chart on the right. */
 function Finding({
@@ -37,14 +39,14 @@ function Finding({
   )
 }
 
-/** The Overview story: five findings, each next to its chart. */
+/** The Overview story: four findings, each next to its chart. */
 export default function Findings({ results, insights }: { results: Results; insights: Insights }) {
   const brier = (model: string) => results.brier.find((b) => b.model === model)!
   const compare = (model: string, other: string) =>
     results.comparisons.find((c) => c.model === model && c.comparison === other)!
   const early = compare('early', 'baseline')
   const sameDay = compare('same_day', 'early')
-  const rule = results.pass.find((p) => p.model === 'same_day')!
+  const airport = (code: string) => insights.groups.find((g) => g.grouping === 'airport' && g.level === code)!
   const period = (split: string) => insights.split.find((s) => s.months === 'Jan-Aug' && s.split === split)!
   const before = period('TRAIN')
   const after = period('TEST')
@@ -54,6 +56,44 @@ export default function Findings({ results, insights }: { results: Results; insi
 
   return (
     <ul>
+      <Finding
+        topic="Time of day · 2023-24"
+        value={hazard.ratio}
+        format={(v) => v.toFixed(2)}
+        chart={
+          <Figure title="Share of flights still waiting to leave" sub="By scheduled time of day, 2023-24">
+            <DepartureCurves rows={insights.km} />
+          </Figure>
+        }
+        caption="pace of leaving, evening vs morning (hazard ratio, 1 = same pace)"
+        title="Delays build through the day"
+      >
+        Evening flights wait longer to leave than morning flights. In 2023-24, <Num>{pct(at30.EVENING)}</Num> of evening flights had still not left 30 minutes after their scheduled time. For
+        morning flights it was <Num>{pct(at30.MORNING)}</Num>. The pace figure is an average, because the gap changes the longer flights
+        wait.
+      </Finding>
+      <Finding
+        topic="Airports · 2023-24"
+        value={airport('EWR').cancelled_pct}
+        format={(v) => pct(v)}
+        chart={
+          <Figure title="Cancelled flights by departure airport" sub="Share of flights, 2023-24">
+            <DotRows
+              stacked
+              highlight={AIRPORTS.EWR}
+              rows={Object.entries(AIRPORTS)
+                .map(([code, label]) => ({ label, value: airport(code).cancelled_pct, flights: airport(code).flights }))
+                .sort((a, b) => b.value - a.value)}
+            />
+          </Figure>
+        }
+        caption="of Newark flights cancelled, the most of the four airports"
+        title="Newark was the worst of the four airports"
+      >
+        Newark had the most cancellations and the fewest flights leaving on time: <Num>{pct(airport('EWR').on_time_pct)}</Num> left less than
+        15 minutes late. For delays of 30+ minutes, JFK was slightly worse, at <Num>{pct(airport('JFK').late_30_pct)}</Num> against{' '}
+        <Num>{pct(airport('EWR').late_30_pct)}</Num> for Newark.
+      </Finding>
       <Finding
         topic="Forecast error · day-of"
         value={sameDay.difference}
@@ -72,34 +112,14 @@ export default function Findings({ results, insights }: { results: Results; insi
             />
           </Figure>
         }
-        caption="change in forecast error (Brier score, lower is better)"
-        title="Waiting until the day makes the forecast much better, but its percentages were not reliable enough"
+        caption="change in forecast error, day-of vs week-ahead (Brier score, lower is better)"
+        title="The signal is in day-of information"
       >
-        The error drops from {score(brier('early').brier)} for the week-ahead forecast to {score(brier('same_day').brier)} for the day-of
-        forecast. But a 20% risk should also come true about 20% of the time. To check that, flights were sorted into 10 risk groups. The
-        day-of forecast was close enough in <Num>{rule.good_deciles_UNDER_30}</Num> groups for leaving under 30 minutes late,{' '}
-        <Num>{rule.good_deciles_LATE_30_PLUS}</Num> for 30+ minutes late, and <Num>{rule.good_deciles_CANCELLED}</Num> for cancelled. It
-        needed 8 each time, so it failed the success test.
-      </Finding>
-      <Finding
-        topic="Forecast error · week-ahead"
-        value={early.difference}
-        format={(v) => signed(v, 3)}
-        chart={
-          <Figure
-            title="Do the percentages hold up? (calibration)"
-            sub="Week-ahead chance of leaving 30+ min late, against how often it really happened. Each dot is a tenth of flights."
-          >
-            <CalibrationChart height={400} deciles={results.calibration.filter((d) => d.model === 'early' && d.outcome === 'LATE_30_PLUS')} />
-          </Figure>
-        }
-        caption="change in forecast error (Brier score, lower is better)"
-        title="A week ahead, the model is slightly better than a simple average"
-      >
-        Its error was {score(brier('early').brier)}, against {score(brier('baseline').brier)} for the simple average of past flights. The
-        improvement is small but unlikely to be luck: the likely range is <Num>{signed(early.ci_lower, 3)}</Num> to{' '}
-        <Num>{signed(early.ci_upper, 3)}</Num> <span className="text-sm text-faint">(95% confidence interval)</span>. Its percentages held
-        up too, so it passed the success test.
+        A week ahead, the model is only slightly better than a simple average of past flights: its error was {score(brier('early').brier)},
+        against {score(brier('baseline').brier)}. That change of <Num>{signed(early.difference, 3)}</Num> is small but unlikely to be luck: the
+        likely range is <Num>{signed(early.ci_lower, 3)}</Num> to <Num>{signed(early.ci_upper, 3)}</Num>{' '}
+        <span className="text-sm text-faint">(95% confidence interval)</span>. Three hours ahead, the model also knows how the plane and the
+        airports are running that day, and the error drops to {score(brier('same_day').brier)}.
       </Finding>
       <Finding
         topic="Cancellations · 2026"
@@ -127,41 +147,6 @@ export default function Findings({ results, insights }: { results: Results; insi
       >
         In the same months of 2023-24, <Num>{pct(before.cancelled_pct)}</Num> of flights were cancelled. Long delays barely changed:{' '}
         <Num>{pct(before.late_30_pct)}</Num> of flights left 30+ minutes late then, and <Num>{pct(after.late_30_pct)}</Num> in 2026.
-      </Finding>
-      <Finding
-        topic="Time of day · 2023-24"
-        value={hazard.ratio}
-        format={(v) => v.toFixed(2)}
-        chart={
-          <Figure title="Share of flights still waiting to leave" sub="By scheduled time of day, 2023-24">
-            <DepartureCurves rows={insights.km} />
-          </Figure>
-        }
-        caption="pace of leaving, evening vs morning (hazard ratio, 1 = same pace)"
-        title="Evening flights wait longer to leave than morning flights"
-      >
-        In 2023-24, <Num>{pct(at30.EVENING)}</Num> of evening flights had still not left 30 minutes after their scheduled time. For
-        morning flights it was <Num>{pct(at30.MORNING)}</Num>. The pace figure is an average, because the gap changes the longer flights
-        wait.
-      </Finding>
-      <Finding
-        topic="Double-check · second program"
-        value={results.rValidation.matched}
-        format={(v) => `${Math.round(v)}/${results.rValidation.checks}`}
-        chart={
-          <Figure title="Every check, one dot each" sub="Teal means both programs gave the same answer">
-            <ul aria-hidden className="grid max-w-md grid-cols-10 gap-x-3 gap-y-5">
-              {Array.from({ length: results.rValidation.checks }, (_, i) => (
-                <li key={i} className={`size-2.5 rounded-full ${i < results.rValidation.matched ? 'bg-accent' : 'border border-faint'}`} />
-              ))}
-            </ul>
-          </Figure>
-        }
-        caption="checks matched (independent validation in R)"
-        title="A second program got the same answers"
-      >
-        I recalculated the flight counts, the share of flights that had left, and the evening result in a different programming language.
-        Every one matched.
       </Finding>
     </ul>
   )

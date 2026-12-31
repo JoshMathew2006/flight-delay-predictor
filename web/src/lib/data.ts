@@ -41,6 +41,7 @@ export interface Results {
     difference: number
     ci_lower: number
     ci_upper: number
+    beats_comparison: boolean
   }[]
   pass: {
     model: Model

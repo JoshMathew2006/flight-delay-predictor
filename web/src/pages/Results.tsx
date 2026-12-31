@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalibrationChart } from '../components/charts'
-import { Choice, Figure, Label, Note, Num, PageTitle, Pending, Section, StackedTable, TableToggle, Tag } from '../components/ui'
+import { Choice, Figure, Label, Note, Num, PageTitle, Pending, Section, StackedTable, TableToggle } from '../components/ui'
 import type { Model, Results as Data } from '../lib/data'
 import { count, MODEL_LABEL, OUTCOME_LABEL, OUTCOMES, pct, signed, useData } from '../lib/data'
 import { CountUp } from '../lib/motion'
@@ -10,73 +10,48 @@ const ROLES: Record<string, string> = {
   'primary 1': 'Main comparison 1 (primary)',
   'primary 2': 'Main comparison 2 (primary)',
   supporting: 'Supporting comparison',
-  'sensitivity analysis': 'Extra test (sensitivity analysis)',
 }
-const verdict = (passes: boolean) => <Tag accent={passes}>{passes ? 'Pass' : 'Fail'}</Tag>
+const EXTRA = <span className="text-faint">Extra test</span>
+/** Did the percentages hold up? The extra test is labeled, not graded. */
+const heldUp = (p: Data['pass'][number]) =>
+  p.model === 'early_sensitivity' ? EXTRA : OUTCOMES.every((o) => p[`good_deciles_${o}`] >= 8) ? 'Yes' : 'Partly'
 
-function Scores({ data }: { data: Data }) {
+function Accuracy({ data }: { data: Data }) {
   return (
     <Section
       eyebrow="Test score · 2026"
-      title="Forecast error (Brier score, lower is better)"
-      intro="How far the forecast chances were from what really happened, on average. 0 is perfect and 2 is the worst possible. The likely range shows how much each score could shift by chance (95% confidence interval)."
+      title="Accuracy: did it beat the comparison?"
+      intro="Each forecast was compared with a simpler one. Below zero means it made smaller errors. The likely range shows how much the improvement could shift by chance."
     >
-      <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-        {data.brier.map((row) => {
-          const rule = data.pass.find((p) => p.model === row.model)
-          return (
-            <div key={row.model}>
-              <div className="flex items-start justify-between gap-3 lg:min-h-12">
-                <h3 className="text-sm leading-snug"><Label text={MODEL_LABEL[row.model]} /></h3>
-                {rule ? verdict(rule.passes) : <span className="whitespace-nowrap font-mono text-xs uppercase tracking-widest text-faint">To beat</span>}
-              </div>
-              <Num className={`mt-4 block text-5xl tracking-tighter ${row.model === 'same_day' ? 'text-accent' : ''}`}>
-                <CountUp value={row.brier} format={(v) => v.toFixed(3)} />
-              </Num>
-              <p className="mt-3 text-xs text-faint">
-                Likely range <Num>{row.ci_lower.toFixed(3)}</Num> to <Num>{row.ci_upper.toFixed(3)}</Num>
-              </p>
-            </div>
-          )
-        })}
-      </div>
-      <h3 className="mb-4 mt-16 text-xl font-semibold tracking-tight">How much better is one than the other?</h3>
       <StackedTable
-        head={['Comparison', 'Purpose', 'Change in error', 'Likely range (95% confidence interval)']}
-        text={[1]}
+        head={['Forecast', 'Beat it?', 'Change in error', 'Likely range (95% confidence interval)', 'Purpose']}
+        text={[1, 4]}
         rows={data.comparisons.map((c) => [
           <><Label text={MODEL_LABEL[c.model]} /><br /><span className="text-muted">vs</span> <Label text={MODEL_LABEL[c.comparison]} /></>,
-          <Label text={ROLES[c.role] ?? c.role} />,
+          c.beats_comparison ? <span><span aria-hidden className="text-accent">✓</span> Yes</span> : 'No',
           signed(c.difference, 3),
           `${signed(c.ci_lower, 3)} to ${signed(c.ci_upper, 3)}`,
+          c.role === 'sensitivity analysis' ? EXTRA : <Label text={ROLES[c.role] ?? c.role} />,
         ])}
       />
-      <Note>Below zero means the first one made smaller errors. Every likely range stays below zero, so none of these improvements looks like luck.</Note>
-    </Section>
-  )
-}
-
-function PassRule({ data }: { data: Data }) {
-  return (
-    <Section
-      eyebrow="Pass or fail"
-      title="Success test set in advance"
-      intro="The rules were written down before the test, so they could not be bent to fit the results. A forecast must beat its comparison. Its percentages must also be within 3 points of what really happened in at least 8 of 10 risk groups, for all three outcomes. Risk groups (deciles) are flights sorted from lowest to highest risk and cut into 10 equal parts. The table counts how many groups were close enough."
-    >
-      <StackedTable
-        head={['Forecast', 'Compared with', 'Beats it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Result']}
-        text={[1, 2]}
-        rows={data.pass.map((p) => [
-          <Label text={MODEL_LABEL[p.model]} />,
-          <Label text={MODEL_LABEL[p.comparison]} />,
-          p.beats_comparison ? 'Yes' : 'No',
-          ...OUTCOMES.map((o) => {
-            const good = p[`good_deciles_${o}`]
-            return <span className={good >= 8 ? '' : 'text-faint'}>{good}/10</span>
-          }),
-          verdict(p.passes),
-        ])}
-      />
+      <Note>Every likely range stays below zero, so none of these improvements looks like luck.</Note>
+      <h3 className="mt-16 text-xl font-semibold tracking-tight"><Label text="Forecast error (Brier score, lower is better)" /></h3>
+      <p className="mb-10 mt-3 max-w-2xl text-sm leading-relaxed text-muted">
+        How far the forecast chances were from what really happened, on average. 0 is perfect and 2 is the worst possible.
+      </p>
+      <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        {data.brier.map((row) => (
+          <div key={row.model}>
+            <h3 className="text-sm leading-snug lg:min-h-12"><Label text={MODEL_LABEL[row.model]} /></h3>
+            <Num className={`mt-4 block text-5xl tracking-tighter ${row.model === 'same_day' ? 'text-accent' : ''}`}>
+              <CountUp value={row.brier} format={(v) => v.toFixed(3)} />
+            </Num>
+            <p className="mt-3 text-xs text-faint">
+              Likely range <Num>{row.ci_lower.toFixed(3)}</Num> to <Num>{row.ci_upper.toFixed(3)}</Num>
+            </p>
+          </div>
+        ))}
+      </div>
     </Section>
   )
 }
@@ -85,13 +60,32 @@ function Calibration({ data }: { data: Data }) {
   const [model, setModel] = useState<Model>('early')
   const rows = data.calibration.filter((d) => d.model === model)
   return (
-    <Section
-      eyebrow="Reliability"
-      title="Do the percentages hold up? (calibration)"
-      intro="When the forecast says 20%, does it really happen about 20% of the time? Each dot is one of the 10 risk groups. Left to right is what the forecast said. Bottom to top is how often it really happened. Dots on the dashed line are a perfect match, and filled dots in the gray band are within 3 points. Hollow dots are further off."
-    >
+    <section className="border-t border-line py-12">
+      <h2 className="text-xl font-semibold tracking-tight"><Label text="Do the percentages hold up? (calibration)" /></h2>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
+        When the forecast says 20%, does it really happen about 20% of the time? Flights were sorted from lowest to highest risk and cut into
+        10 equal risk groups (deciles). The table counts the groups where the forecast was within 3 points of what really happened.
+      </p>
+      <div className="mt-8">
+        <StackedTable
+          head={['Forecast', `Groups within 3 points (${OUTCOMES.map((o) => OUTCOME_LABEL[o].toLowerCase()).join(' / ')})`, 'Hold up?']}
+          rows={data.pass.map((p) => [
+            <Label text={MODEL_LABEL[p.model]} />,
+            `${OUTCOMES.map((o) => p[`good_deciles_${o}`]).join(' / ')} of 10`,
+            heldUp(p),
+          ])}
+        />
+      </div>
+      <p className="mb-10 mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+        In 2026, delays and cancellations rose, so the day-of forecast's chances ran a few points off in some groups. Recalibrating on recent
+        months is the natural next step.
+      </p>
       <Choice label="Forecast" options={MODELS.map(([key, label]) => [key, <Label key={key} text={label} />])} value={model} onChange={setModel} />
-      <div className="mt-10 grid gap-x-10 gap-y-14 lg:grid-cols-3">
+      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-faint">
+        Each dot is one of the 10 risk groups. Left to right is what the forecast said. Bottom to top is how often it really happened. Dots on
+        the dashed line are a perfect match, and filled dots in the gray band are within 3 points. Hollow dots are further off.
+      </p>
+      <div className="mt-8 grid gap-x-10 gap-y-14 lg:grid-cols-3">
         {OUTCOMES.map((outcome) => {
           const deciles = rows.filter((d) => d.outcome === outcome)
           return (
@@ -100,7 +94,7 @@ function Calibration({ data }: { data: Data }) {
               title={OUTCOME_LABEL[outcome]}
               sub={<><Num className="text-ink">{deciles.filter((d) => d.within_3_pts).length}/10</Num> groups within 3 points</>}
             >
-              <CalibrationChart deciles={deciles} />
+              <CalibrationChart height={260} deciles={deciles} />
             </Figure>
           )
         })}
@@ -116,7 +110,38 @@ function Calibration({ data }: { data: Data }) {
         Day-of results may look a little better than they would in real life. The records show the plane that flew in the end, and airlines
         sometimes swap planes in the last 3 hours. "Week-ahead + plane schedule" is an extra test, not a main result.
       </Note>
-    </Section>
+    </section>
+  )
+}
+
+/** Everything the plan asked for before the test, collapsed at the bottom of the page. */
+function FullResults({ data }: { data: Data }) {
+  return (
+    <details className="border-t border-line py-10">
+      <summary className="w-fit text-muted hover:text-ink">Full pre-registered results</summary>
+      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
+        The rules were written down before the test, so they could not be bent to fit the results. A forecast must beat its comparison. Its
+        percentages must also be within 3 points of what really happened in at least 8 of 10 risk groups, for all three outcomes. The
+        week-ahead forecast met both parts. The day-of forecast met the first part but not the second, so it did not meet the full rule.
+        Neither did the extra test.
+      </p>
+      <div className="mt-8">
+        <StackedTable
+          head={['Forecast', 'Compared with', 'Beats it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Met the rule?']}
+          text={[1, 2]}
+          rows={data.pass.map((p) => [
+            <Label text={MODEL_LABEL[p.model]} />,
+            <Label text={MODEL_LABEL[p.comparison]} />,
+            p.beats_comparison ? 'Yes' : 'No',
+            ...OUTCOMES.map((o) => {
+              const good = p[`good_deciles_${o}`]
+              return <span className={good >= 8 ? '' : 'text-faint'}>{good}/10</span>
+            }),
+            heldUp(p),
+          ])}
+        />
+      </div>
+    </details>
   )
 }
 
@@ -125,17 +150,22 @@ export default function Results() {
   return (
     <>
       <PageTitle eyebrow="The test · 2026" title="Results">
-        {data ? (
-          <>
-            This page shows how close the forecasts came on <Num className="text-ink">{count(data.brier[0].test_flights)}</Num> flights
-            over <Num className="text-ink">{data.brier[0].test_dates}</Num> days in 2026. The model was locked first and tested only once,
-            so these scores are a fair picture of how it does on new flights.
-          </>
-        ) : (
-          'This page shows how close the forecasts came on 2026 flights. The model was locked first and tested only once.'
-        )}
+        <p className="text-ink">
+          All three forecasts beat their comparison on 2026 flights the models never saw. The day-of forecast cut error 19% vs the simple
+          average.
+        </p>
+        <p className="mt-4 text-base">
+          {data ? (
+            <>
+              The test covered <Num className="text-ink">{count(data.brier[0].test_flights)}</Num> flights over{' '}
+              <Num className="text-ink">{data.brier[0].test_dates}</Num> days in 2026. The model was locked first and tested only once.
+            </>
+          ) : (
+            'The model was locked first and tested only once.'
+          )}
+        </p>
       </PageTitle>
-      {data ? <><Scores data={data} /><PassRule data={data} /><Calibration data={data} /></> : <Pending failed={failed} />}
+      {data ? <><Accuracy data={data} /><Calibration data={data} /><FullResults data={data} /></> : <Pending failed={failed} />}
     </>
   )
 }

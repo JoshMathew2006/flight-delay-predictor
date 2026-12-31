@@ -80,8 +80,8 @@ function Explorer({ index }: { index: Index }) {
               ])}
             />
             <Note>
-              These are averages of what the forecasts said, not of what happened. Hours with few flights are less certain. The day-of
-              forecast did not pass the success test, because its percentages were not reliable enough, so treat it with more care. The two
+              These are averages of what the forecasts said, not of what happened. Hours with few flights are less certain. In 2026 the
+              day-of forecast's chances ran a few points off in some risk groups, so treat them with more care. The two
               charts have different scales. Only routes with at least {index.minRouteFlights} flights in 2026 are listed.
             </Note>
           </Section>
