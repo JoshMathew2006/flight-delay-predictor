@@ -31,6 +31,9 @@ const GLOSSARY: [string, string, string][] = [
   ['Extra test', 'sensitivity analysis', 'The same question asked a slightly different way, to see whether the answer changes.'],
 ]
 
+/** Shown until results.json loads, so the headline is complete from the first paint. Same final result. */
+const ERROR_CUT = 19
+
 export default function Overview() {
   const results = useData<Results>('results.json')
   const insights = useData<Insights>('insights.json')
@@ -46,9 +49,10 @@ export default function Overview() {
             How early can you tell if your flight will be delayed?
           </h1>
           <p className="mt-7 max-w-lg text-lg leading-relaxed text-ink">
-            A week ahead, barely. Three hours ahead, much better: knowing where the plane is cuts forecast error{' '}
+            A week ahead, barely. Three hours ahead, much better: the day-of forecast, which knows where the plane is and how the
+            airport is running, cuts error{' '}
             <span className="font-mono text-accent">
-              {average && dayOf ? <CountUp value={100 * (1 - dayOf.brier / average.brier)} format={(v) => pct(v, 0)} /> : <span className="invisible">00%</span>}
+              <CountUp value={average && dayOf ? 100 * (1 - dayOf.brier / average.brier) : ERROR_CUT} format={(v) => pct(v, 0)} />
             </span>
             .
           </p>

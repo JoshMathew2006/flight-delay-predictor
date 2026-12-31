@@ -334,12 +334,7 @@ export default function GlobeScene(props: Props): ReactNode {
   useEffect(() => {
     const el = box.current!
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let renderer: THREE.WebGLRenderer
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
-    } catch {
-      return // no WebGL: the hero text and airport buttons are enough
-    }
+    const renderer = new THREE.WebGLRenderer({ antialias: true }) // throws without WebGL: HeroGlobe then shows a picture
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setClearColor(BG)
     renderer.domElement.style.maskImage = 'linear-gradient(transparent, black 3%)' // tall arcs fade at the top, not cut off

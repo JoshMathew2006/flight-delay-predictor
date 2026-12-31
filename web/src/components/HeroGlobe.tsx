@@ -1,11 +1,24 @@
-import { lazy, Suspense, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Component, lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AirportCode } from '../lib/globeData'
 import { GLOBE_AIRPORTS } from '../lib/globeData'
 import type { Insights } from '../lib/data'
 
-// three.js is large, so it loads after the hero text. If it cannot load, the buttons still work.
-const GlobeScene = lazy(() => import('./GlobeScene').catch(() => ({ default: () => null })))
+// three.js is large, so it loads after the hero text.
+const GlobeScene = lazy(() => import('./GlobeScene'))
+
+/** Shows a still picture of the globe if three.js cannot load or the browser has no WebGL. */
+class GlobeFallback extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <img src={`${import.meta.env.BASE_URL}globe.png`} alt="" className="absolute inset-0 size-full object-contain" />
+  }
+}
 
 /** The highlighted airport. `turn` sends the globe back to its resting view (used by the buttons). */
 export interface Active {
@@ -22,9 +35,11 @@ export function HeroGlobe({ insights, className = '' }: { insights?: Insights; c
   return (
     <div className={className}>
       <div className="relative -mx-5 h-[24rem] sm:mx-0 sm:h-[28rem] lg:h-[34rem] lg:[mask-image:linear-gradient(to_right,rgb(0_0_0/0.2)_20%,black_50%)] xl:[mask-image:linear-gradient(to_right,rgb(0_0_0/0.4),black_24%)]">
-        <Suspense fallback={null}>
-          <GlobeScene active={active} insights={insights} onActive={setActive} onOpen={(code) => navigate(flightsPage(code))} />
-        </Suspense>
+        <GlobeFallback>
+          <Suspense fallback={null}>
+            <GlobeScene active={active} insights={insights} onActive={setActive} onOpen={(code) => navigate(flightsPage(code))} />
+          </Suspense>
+        </GlobeFallback>
       </div>
       <nav aria-label="Flights by airport" className="relative flex flex-wrap justify-center gap-2 pt-3">
         {GLOBE_AIRPORTS.map(({ code, name }) => (

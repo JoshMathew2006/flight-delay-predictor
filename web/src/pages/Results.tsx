@@ -77,8 +77,8 @@ function Calibration({ data }: { data: Data }) {
         />
       </div>
       <p className="mb-10 mt-6 max-w-2xl text-sm leading-relaxed text-muted">
-        In 2026, delays and cancellations rose, so the day-of forecast's chances ran a few points off in some groups. Recalibrating on recent
-        months is the natural next step.
+        In 2026, cancellations rose sharply (2.8% to 4.8% of flights, January to August), so the day-of forecast's chances ran a few points
+        off in some groups. Recalibrating on recent months is the natural next step.
       </p>
       <Choice label="Forecast" options={MODELS.map(([key, label]) => [key, <Label key={key} text={label} />])} value={model} onChange={setModel} />
       <p className="mt-6 max-w-2xl text-sm leading-relaxed text-faint">

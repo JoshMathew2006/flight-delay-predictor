@@ -30,30 +30,42 @@ export function Reveal({ children, className = '' }: { children: ReactNode; clas
 }
 
 const COUNT_MS = 900
+const COUNT_FROM = 0.5 // start halfway, so a zero is never shown
 
-/** A headline number that counts up from zero once. Later changes show straight away. */
+/**
+ * A headline number. The real value is on the page from the first paint. In a normal browser it
+ * counts up once, when it scrolls into view. Later changes show straight away.
+ */
 export function CountUp({ value, format }: { value: number; format: (value: number) => string }) {
   const [ref, seen] = useSeen<HTMLSpanElement>()
-  const [progress, setProgress] = useState(() => (reducedMotion() ? 1 : 0))
+  const [share, setShare] = useState<number | null>(null) // share of the value shown while counting
   useEffect(() => {
-    if (!seen || reducedMotion()) return
+    if (!seen || reducedMotion() || navigator.webdriver || document.hidden) return
     let frame = 0
     const start = performance.now()
     const step = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / COUNT_MS))
-      setProgress(1 - (1 - t) ** 3)
-      if (t < 1) frame = requestAnimationFrame(step)
+      if (t === 1) return setShare(null)
+      setShare(1 - (1 - COUNT_FROM) * (1 - t) ** 3)
+      frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
+    // If the browser stops drawing frames (a hidden tab), still end on the real value.
+    const finish = setTimeout(() => {
+      cancelAnimationFrame(frame)
+      setShare(null)
+    }, COUNT_MS + 200)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearTimeout(finish)
+    }
   }, [seen])
-  const final = format(value)
+  const counting = share !== null
   return (
     <span ref={ref} className="relative inline-block whitespace-nowrap">
-      <span className="sr-only">{final}</span>
-      {/* The hidden final value holds the space, so nothing shifts while counting. */}
-      <span aria-hidden className="invisible">{final}</span>
-      <span aria-hidden className="absolute inset-0">{progress === 1 ? final : format(value * progress)}</span>
+      {/* Always the real value: it holds the space and is what screen readers read. */}
+      <span className={counting ? 'opacity-0' : ''}>{format(value)}</span>
+      {counting && <span aria-hidden className="absolute inset-0">{format(value * share)}</span>}
     </span>
   )
 }
