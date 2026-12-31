@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+/* Digits always use the monospace font, even inside Inter text. */
+@font-face {
+  font-family: 'Mono Digits';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+30-39;
+}
+
+@theme {
+  --font-sans: 'Mono Digits', 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --color-bg: #070b14;
+  --color-panel: #0c1220;
+  --color-line: #1d2636;
+  --color-ink: #e6e9ef;
+  --color-muted: #9aa4b2;
+  --color-faint: #7b8696;
+  --color-accent: #2dd4bf;
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+}
+
+@utility display {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Charts are not click targets, so no focus box around them on click. */
+.recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Without motion, the hero shows one finished flight path. */
+.flight-plane {
+  offset-distance: 58%;
+  offset-rotate: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Chart lines draw in from the left, once, when first seen (see Reveal in lib/motion.tsx). */
+  .reveal .recharts-line-curve,
+  .reveal .recharts-area-area,
+  .reveal .draw-x {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  .reveal.seen .recharts-line-curve,
+  .reveal.seen .recharts-area-area,
+  .reveal.seen .draw-x {
+    clip-path: inset(-8px);
+    transition: clip-path 600ms ease-out;
+  }
+
+  .flight-arc {
+    stroke-dasharray: 1;
+    animation: arc 9s both;
+  }
+  .flight-plane {
+    animation: plane 9s both;
+  }
+}
+
+@keyframes arc {
+  0% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+  60% { stroke-dashoffset: 0; }
+  78% { opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes plane {
+  0% { offset-distance: 0%; opacity: 0; animation-timing-function: ease-in-out; }
+  6% { opacity: 1; }
+  60% { offset-distance: 100%; }
+  66% { opacity: 1; }
+  78%, 100% { offset-distance: 100%; opacity: 0; }
+}

@@ -1,11 +1,11 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 7 (Streamlit app), 2026-12-30; app/app.py written and restyled (theme, Plotly charts), not launched yet; exploratory Insights (programs/14) and What-if pages added after, not run yet
+- Last session done: 7 (app), 2026-12-31; Streamlit app replaced by a static React site in web/, fed by programs/15_export_web_data.py (17.8 MB of JSON); What-if page dropped, Route Explorer added
 - Session 6 R validation: all 40 rows match, evening HR 0.632092 in both R and Python
 - Results: TEST Brier baseline 0.33674, early 0.32895 (PASS), same-day 0.27116 (FAIL, calibration 7/9/7), early sensitivity 0.32098 (FAIL, 6/10/6); last dbt build PASS=5, same_day_features 1,700,525 rows
 - Open issues: early model stopped at 22 rounds (noted, not changed)
-- Next step: run python programs/14_insights.py, then python -m streamlit run app/app.py; confirm all four pages work, check off Session 7, then Session 8 (README + report)
+- Next step: run python programs/15_export_web_data.py, then npm install and npm run dev in web/; confirm all five pages work, check off Session 7, then Session 8 (README + report)
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:
@@ -32,7 +32,7 @@ Gold: adflight, adtte, features (written to data/derived/*.parquet)
         ▼
 Python: survival analysis + LightGBM forecasts ─► R validation
         ▼
-Streamlit app + report
+Static React site + report
 ```
 
 Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, Open-Meteo weather.
@@ -56,7 +56,7 @@ Optional later: BigQuery as a cloud dbt target, GitHub Actions monthly refresh, 
 | 4 | Models | Baseline, early, and same-day LightGBM trained on TRAIN, calibrated on TUNE; tag models-frozen | [x] |
 | 5 | Final test | One-time 2026 test: Brier score, bootstrap CIs, calibration, AUCs | [x] |
 | 6 | R validation | R rebuilds counts, departure percentages, and the evening HR; comparison table | [x] |
-| 7 | Streamlit app | Browse 2026 flights, see early and same-day risk vs what happened | [ ] |
+| 7 | React site | Browse 2026 flights, see early and same-day risk vs what happened | [ ] |
 | 8 | README + report | Methods, results, limitations, deviations | [ ] |
 | 9 | BigQuery + GitHub Actions (optional) | Cloud dbt target and monthly refresh | [ ] |
 | 10 | Weather (optional) | Open-Meteo weather as an exploratory test | [ ] |

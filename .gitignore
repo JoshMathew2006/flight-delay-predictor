@@ -1,4 +1,4 @@
-data/
+/data/
 __pycache__/
 *.pyc
 .venv/
@@ -12,3 +12,7 @@ dbt/.tmp/
 
 # Fitted models (large)
 /models/
+
+# Website
+web/node_modules/
+web/dist/
