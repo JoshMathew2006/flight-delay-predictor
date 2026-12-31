@@ -26,7 +26,7 @@ function Finding({
   children: ReactNode
 }) {
   return (
-    <li className="grid items-center gap-x-20 gap-y-12 border-t border-line py-16 sm:py-24 lg:grid-cols-[5fr_6fr]">
+    <li className="grid items-center gap-x-20 gap-y-12 holo-rule border-t border-line py-16 sm:py-24 lg:grid-cols-[5fr_6fr]">
       <div className="max-w-xl">
         <Eyebrow>{topic}</Eyebrow>
         <p className="mt-6 font-mono text-6xl tracking-tighter text-accent sm:text-7xl"><CountUp value={value} format={format} /></p>

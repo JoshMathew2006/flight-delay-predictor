@@ -60,7 +60,7 @@ function Calibration({ data }: { data: Data }) {
   const [model, setModel] = useState<Model>('early')
   const rows = data.calibration.filter((d) => d.model === model)
   return (
-    <section className="border-t border-line py-12">
+    <section className="holo-rule border-t border-line pb-12 pt-16">
       <h2 className="text-xl font-semibold tracking-tight"><Label text="Do the percentages hold up? (calibration)" /></h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
         When the forecast says 20%, does it really happen about 20% of the time? Flights were sorted from lowest to highest risk and cut into
@@ -117,7 +117,7 @@ function Calibration({ data }: { data: Data }) {
 /** Everything the plan asked for before the test, collapsed at the bottom of the page. */
 function FullResults({ data }: { data: Data }) {
   return (
-    <details className="border-t border-line py-10">
+    <details className="holo-rule border-t border-line pb-10 pt-16">
       <summary className="w-fit text-muted hover:text-ink">Full pre-registered results</summary>
       <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
         The rules were written down before the test, so they could not be bent to fit the results. A forecast must beat its comparison. Its

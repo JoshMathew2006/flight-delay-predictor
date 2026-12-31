@@ -40,7 +40,7 @@ function Explorer({ index }: { index: Index }) {
 
   return (
     <>
-      <div className="border-t border-line pb-16 pt-10">
+      <div className="holo-rule border-t border-line pb-16 pt-16">
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-3">
           <Select label="From" value={origin} onChange={setOrigin} options={Object.entries(index.airports).map(([code, name]) => [code, `${name} (${code})`])} />
           <Select label="To" value={dest} onChange={setDest} options={dests.map((code) => [code, `${place(index, code)} (${code})`])} />

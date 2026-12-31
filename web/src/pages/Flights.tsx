@@ -134,7 +134,7 @@ function Browser({ index }: { index: Index }) {
 
   return (
     <>
-      <div className="border-t border-line pt-10">
+      <div className="holo-rule border-t border-line pt-16">
         <p className="eyebrow mb-1">From</p>
         <Choice
           label="Departure airport"

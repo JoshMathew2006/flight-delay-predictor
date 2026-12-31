@@ -65,7 +65,7 @@ export default function Overview() {
       </div>
 
       <section>
-        <h2 className="display border-t border-line pb-12 pt-14 text-3xl sm:pt-20 sm:text-4xl">Key findings</h2>
+        <h2 className="display holo-rule border-t border-line pb-12 pt-14 text-3xl sm:pt-20 sm:text-4xl">Key findings</h2>
         {results.data && insights.data ? (
           <Suspense fallback={<Loading />}><Findings results={results.data} insights={insights.data} /></Suspense>
         ) : (
@@ -85,7 +85,7 @@ export default function Overview() {
         </ol>
       </Section>
 
-      <div className="grid gap-x-20 gap-y-6 border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
+      <div className="grid gap-x-20 gap-y-6 holo-rule border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
         <p className="text-xl leading-relaxed text-ink">
           This site shows how well a computer model can forecast late and cancelled flights from Newark, JFK, LaGuardia and
           Philadelphia. An honest forecast helps you decide when to book, leave extra time, or make a backup plan.

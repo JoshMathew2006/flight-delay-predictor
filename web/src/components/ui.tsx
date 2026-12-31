@@ -42,7 +42,7 @@ export function Section({
   children: ReactNode
 }) {
   return (
-    <section className="border-t border-line py-14 sm:py-20">
+    <section className="holo-rule border-t border-line py-14 sm:py-20">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 className="display mt-3 text-3xl sm:text-4xl"><Label text={title} /></h2>
       {intro && <div className="mt-4 max-w-2xl leading-relaxed text-muted">{intro}</div>}
