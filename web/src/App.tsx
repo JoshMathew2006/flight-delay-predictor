@@ -18,11 +18,27 @@ const PAGES = [
   ['/routes', 'Route Explorer'],
 ]
 
+/** The logo: a small radar. The sweep turns, and the yellow dot lights up as it passes (see index.css). */
+function Radar() {
+  return (
+    <span aria-hidden className="radar">
+      <svg viewBox="-1 -1 34 34" fill="none">
+        <path d="M16 1v30M1 16h30" className="stroke-ink/20" strokeWidth="0.5" />
+        <circle cx="16" cy="16" r="5" className="stroke-ink/40" strokeWidth="0.5" />
+        <circle cx="16" cy="16" r="10" className="stroke-ink/40" strokeWidth="0.5" />
+        <circle cx="16" cy="16" r="15.5" className="stroke-accent/80" strokeWidth="0.8" />
+        <circle cx="22.5" cy="10.5" r="2" className="radar-dot" />
+      </svg>
+    </span>
+  )
+}
+
 function Header() {
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-x-8 px-5 sm:px-8 md:flex-row md:items-center md:justify-between">
-        <Link to="/" className="pt-4 font-semibold tracking-tight md:py-5">
+        <Link to="/" className="flex items-center gap-2.5 pt-4 font-semibold tracking-tight md:py-5">
+          <Radar />
           Flight Delay Predictor
         </Link>
         <nav aria-label="Main" className="-mx-1.5 flex flex-wrap">
@@ -32,8 +48,8 @@ function Header() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `border-b px-1.5 py-3 text-[13px] md:px-3 md:text-sm md:py-5 ${
-                  isActive ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
+                `nav-link border-b px-1.5 py-3 text-[13px] md:px-3 md:text-sm md:py-5 ${
+                  isActive ? 'border-accent text-ink' : 'border-transparent text-muted'
                 }`
               }
             >

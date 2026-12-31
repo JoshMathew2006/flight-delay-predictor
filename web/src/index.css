@@ -60,6 +60,108 @@ summary {
   outline-offset: 2px;
 }
 
+/* The hologram look: scan lines over a see-through teal-to-cyan sheen. */
+:root {
+  --holo:
+    repeating-linear-gradient(rgb(7 11 20 / 0.3) 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, rgb(125 243 225 / 0.28), rgb(45 212 191 / 0.2) 45%, rgb(56 189 248 / 0.24));
+}
+
+/* The logo beside the site title (see Radar in App.tsx). The sweep starts pointing up and turns clockwise. */
+.radar {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: -3px 0 -3px -2px; /* taller than the title, without making the header taller */
+  border-radius: 50%;
+  background: radial-gradient(rgb(45 212 191 / 0.05), rgb(45 212 191 / 0.16)); /* no scan lines: too busy this small */
+  box-shadow: 0 0 10px rgb(45 212 191 / 0.1);
+}
+.radar::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 60%, rgb(45 212 191 / 0.45));
+}
+.radar svg {
+  position: absolute;
+  inset: -1px; /* room around the ring, so its edge is never cut off */
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+}
+.radar-dot {
+  fill: #ffe14d;
+  filter: drop-shadow(0 0 1px #ffe14d) drop-shadow(0 0 3px #ffc400);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radar::before {
+    animation: radar-sweep 5s linear infinite;
+  }
+  .radar-dot {
+    /* The dot sits 50 degrees round, so the sweep reaches it 0.69s into each 5s turn. */
+    animation: radar-dot 5s linear -4.31s infinite;
+  }
+}
+@keyframes radar-sweep {
+  to { transform: rotate(1turn); }
+}
+@keyframes radar-dot {
+  0% { opacity: 1; }
+  70%, 98% { opacity: 0.85; }
+}
+
+/* Main menu: on hover a see-through hologram-style teal panel slides up to fill the button, and back down on
+   leave. ::before is the panel, ::after a glint of light. */
+.nav-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nav-link::before,
+.nav-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.nav-link::before {
+  background: var(--holo);
+  box-shadow: inset 0 1px rgb(125 243 225 / 0.6), inset 0 0 14px rgb(45 212 191 / 0.18);
+  transform: translateY(101%);
+}
+.nav-link::after {
+  background: linear-gradient(105deg, transparent 35%, rgb(213 255 248 / 0.16) 50%, transparent 65%);
+  transform: translateX(-101%);
+}
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--color-ink); /* light, because the page shows through the panel */
+    border-color: var(--color-accent);
+    box-shadow: 0 0 16px rgb(45 212 191 / 0.12);
+  }
+  .nav-link:hover::before {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link,
+  .nav-link::before {
+    transition: 250ms ease-out;
+    transition-property: color, border-color, box-shadow, transform;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav-link:hover::after {
+    animation: glint 650ms 150ms ease-out;
+  }
+}
+@keyframes glint {
+  to { transform: translateX(101%); }
+}
+
 /* Charts are not click targets, so no focus box around them on click. */
 .recharts-surface:focus:not(:focus-visible) {
   outline: none;
