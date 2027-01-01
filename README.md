@@ -5,10 +5,9 @@ Built by Josh Mathew · [LinkedIn](https://linkedin.com/in/josh-mathew--/)
 **How early can you tell if your flight will be delayed?**
 A week ahead, barely. Three hours ahead, much better: knowing how the plane and airports are running that day cuts forecast error 19% compared with a simple average of past flights.
 
-**[Live site](https://YOUR-SITE-URL)** *(placeholder: link coming soon)*
+**[Live site](https://flight-delay-predictor-sand.vercel.app/)**
 
-<!-- Replace the next line with: ![Overview page with the interactive globe](docs/hero.gif) -->
-*Screenshot placeholder: Overview page with the interactive globe*
+![Flight Delay Predictor overview](web/public/og.png)
 
 The project forecasts flights leaving Newark (EWR), JFK, LaGuardia (LGA) and Philadelphia (PHL).
 Each flight gets the chance of three outcomes: leaving under 30 minutes late, leaving 30+ minutes late, or being cancelled.
