@@ -22,7 +22,7 @@ WEB = Path("web/public/data")
 MIN_ROUTE_FLIGHTS = 100
 # The Flights page opens on this day. It was picked by hand: a stormy day with a mix of outcomes, so
 # visitors see both hits and misses. On the worst day (2026-02-23) every Newark flight was cancelled,
-# which would show only hits among the flagged flights.
+# which would show only hits among the high-risk flights.
 DEFAULT_DATE = "2026-01-26"
 
 AIRPORTS = {"EWR": "Newark", "JFK": "New York JFK", "LGA": "LaGuardia", "PHL": "Philadelphia"}

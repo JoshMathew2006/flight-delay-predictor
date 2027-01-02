@@ -46,16 +46,16 @@ function TipBox({ title, lines }: { title: ReactNode; lines: [string, string][] 
   )
 }
 
-/** Marks a flight the forecast rated among the day's riskiest. Filled if it was then late or cancelled. */
-export function Flag({ hit }: { hit: boolean }) {
+/** Marks a flight with a high day-of risk. Filled if it was then late or cancelled. */
+export function HighRisk({ hit }: { hit: boolean }) {
   return (
-    <span className={`border border-ink px-1.5 font-mono text-[0.625rem] uppercase leading-4 ${hit ? 'bg-ink text-bg' : 'text-ink'}`}>
-      Flagged
+    <span className={`whitespace-nowrap border border-ink px-1.5 font-mono text-[0.625rem] uppercase leading-4 ${hit ? 'bg-ink text-bg' : 'text-ink'}`}>
+      High risk
     </span>
   )
 }
 
-/** Key for the outcome squares and flags on the Flights page. */
+/** Key for the outcome squares and high-risk tags on the Flights page. */
 export function OutcomeKey() {
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
@@ -65,8 +65,8 @@ export function OutcomeKey() {
           {OUTCOME_LABEL[outcome]}
         </li>
       ))}
-      <li className="flex items-center gap-2"><Flag hit /> and was late or cancelled</li>
-      <li className="flex items-center gap-2"><Flag hit={false} /> but left under 30 min late</li>
+      <li className="flex items-center gap-2"><HighRisk hit /> and was late or cancelled</li>
+      <li className="flex items-center gap-2"><HighRisk hit={false} /> but left under 30 min late</li>
     </ul>
   )
 }

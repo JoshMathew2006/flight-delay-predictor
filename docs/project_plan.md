@@ -1,10 +1,10 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 8 (README), 2026-12-31; live site review fixes made after it (count-up numbers, wording, globe fallback, link previews), plus radar logo, matching favicon and nav hover; README live link and screenshot added, unused .streamlit/ removed (2027-01-01); site review fixes: AUC section, clearer labels, Start here links, Flights opens on Jan 26, 2026 (stormy, mixed outcomes), flagged flights (2027-01-02)
+- Last session done: 8 (README), 2026-12-31; live site review fixes made after it (count-up numbers, wording, globe fallback, link previews), plus radar logo, matching favicon and nav hover; README live link and screenshot added, unused .streamlit/ removed (2027-01-01); site review fixes: AUC section, clearer labels, Start here links, Flights opens on Jan 26, 2026 (stormy, mixed outcomes), high-risk tag (day-of risk 30%+) and "no plane record" notes (2027-01-02)
 - Last dbt build: PASS=5; same_day_features 1,700,525 rows
 - Final test (Brier): simple average 0.337, early 0.329 (PASS), same-day 0.271 (beats early, FAIL on calibration)
-- Open issues: early model stopped at 22 rounds (noted, not changed)
+- Open issues: early model stopped at 22 rounds (noted, not changed); flights without a plane record get no day-of information (airport-only day-of forecast planned)
 - Next step: site is live at flight-delay-predictor-sand.vercel.app; nothing required is left; Sessions 9 and 10 are optional
 
 ## Goal

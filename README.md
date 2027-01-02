@@ -57,6 +57,7 @@ The day-of forecast is much more accurate, but it missed the calibration target,
 
 - **2026 looked different (calibration drift).** Cancellations rose from 2.8% to 4.8% (January to August, 2023-24 vs 2026), so cancellation forecasts learned from earlier years ran too low.
 - **Day-of results may be slightly optimistic.** The data shows the plane that actually flew, and airlines sometimes swap planes in the last 3 hours.
+- **No plane record, no day-of information.** Flights without a usable record of the plane's earlier flight get the week-ahead forecast again, without even the airport's conditions that day. A day-of forecast that uses airport conditions only is a planned improvement.
 - **August 2026 was partly seen.** Its overall outcome counts were reviewed in an early data check, before any model existed.
 - **Coverage:** domestic flights only. Endeavor Air (`9E`) is removed from the forecast flights and the predictor data in all periods, because it disappears from BTS reporting after 2024.
 - **No live data:** the site shows past 2026 flights, not today's.

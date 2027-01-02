@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Flag, OUTCOME_COLOR, OutcomeBar, OutcomeKey } from '../components/charts'
+import { HighRisk, OUTCOME_COLOR, OutcomeBar, OutcomeKey } from '../components/charts'
 import { Choice, inputClass, Label, Note, Num, PageTitle, Pending, Select } from '../components/ui'
 import type { FlightRow, Index } from '../lib/data'
 import { airlineName, clock, count, MODEL_LABEL, OUTCOME_LABEL, OUTCOMES, pct, place, useData } from '../lib/data'
@@ -64,7 +64,7 @@ function Detail({ flight, origin, index }: { flight: FlightRow; origin: string; 
         <Forecast title={MODEL_LABEL.same_day} late={sameDayLate / 100} cancelled={sameDayCancelled / 100} />
       </div>
       {!linked && (
-        <Note>The records do not show which flight this plane flew before, so the day-of forecast repeats the week-ahead forecast.</Note>
+        <Note>{NO_RECORD}.</Note>
       )}
     </div>
   )
@@ -72,13 +72,10 @@ function Detail({ flight, origin, index }: { flight: FlightRow; origin: string; 
 
 const dayOfRisk = (flight: FlightRow) => flight[5] + flight[6]
 
-/** The day-of risk that puts a flight in the top 10% of all that day's flights from the airport. */
-function flagLine(flights: FlightRow[]) {
-  const risks = flights.map(dayOfRisk).sort((a, b) => b - a)
-  return risks[Math.max(0, Math.round(risks.length / 10) - 1)]
-}
+const HIGH_RISK = 3000 // day-of risk of 30%, in hundredths of a percent
+const NO_RECORD = 'No plane record: day-of uses the week-ahead forecast'
 
-function FlightList({ flights, flagFrom, origin, index }: { flights: FlightRow[]; flagFrom: number; origin: string; index: Index }) {
+function FlightList({ flights, origin, index }: { flights: FlightRow[]; origin: string; index: Index }) {
   const [open, setOpen] = useState<number | null>(0) // the first flight starts open as an example
   const columns = 'grid w-full grid-cols-[3rem_1fr_auto] items-center gap-x-3 sm:grid-cols-[3.5rem_1.3fr_1fr_6rem_6rem_4.5rem_10.5rem] sm:gap-x-4'
   return (
@@ -96,10 +93,10 @@ function FlightList({ flights, flagFrom, origin, index }: { flights: FlightRow[]
         </span>
       </div>
       {flights.map((flight, i) => {
-        const [sched, airline, dest, earlyLate, earlyCancelled, sameDayLate, sameDayCancelled, , outcome] = flight
+        const [sched, airline, dest, earlyLate, earlyCancelled, sameDayLate, sameDayCancelled, linked, outcome] = flight
         const early = pct((earlyLate + earlyCancelled) / 100)
         const sameDay = pct((sameDayLate + sameDayCancelled) / 100)
-        const flag = dayOfRisk(flight) >= flagFrom && <Flag hit={outcome !== 0} />
+        const tag = dayOfRisk(flight) >= HIGH_RISK && <HighRisk hit={outcome !== 0} />
         return (
           <Fragment key={i}>
             <button
@@ -113,14 +110,15 @@ function FlightList({ flights, flagFrom, origin, index }: { flights: FlightRow[]
               <span className="hidden truncate text-muted sm:block">{airlineName(index, airline)}</span>
               <span className="hidden text-right text-muted sm:block">{early}</span>
               <span className="hidden text-right sm:block">{sameDay}</span>
-              <span className="hidden sm:block">{flag}</span>
+              <span className="hidden sm:block">{tag}</span>
               <span className="flex items-center justify-end gap-2 whitespace-nowrap text-right text-xs">
                 <span aria-hidden className="size-2.5 shrink-0" style={{ background: OUTCOME_COLOR[OUTCOMES[outcome]] }} />
                 {OUTCOME_LABEL[OUTCOMES[outcome]]}
               </span>
               <span className="col-span-2 col-start-2 mt-1.5 text-xs normal-case text-muted sm:hidden">
-                Risk: week-ahead {early}, day-of <span className="mr-2 text-ink">{sameDay}</span> {flag}
+                Risk: week-ahead {early}, day-of <span className="mr-2 text-ink">{sameDay}</span> {tag}
               </span>
+              {!linked && <span className="col-start-2 -col-end-1 mt-1 font-sans text-xs normal-case text-faint">{NO_RECORD}</span>}
             </button>
             {open === i && <Detail flight={flight} origin={origin} index={index} />}
           </Fragment>
@@ -196,8 +194,14 @@ function Browser({ index }: { index: Index }) {
           {shown && <><Num className="text-ink">{count(shown.length)}</Num> {shown.length === 1 ? 'flight' : 'flights'}. Select one to see its full forecast.</>}
         </p>
         <OutcomeKey />
-        <p className="w-full text-xs text-faint">
-          Risk = chance of leaving 30+ min late or being cancelled. Flagged = day-of risk in the top 10% of that day's flights from this airport.
+        <ul className="w-full space-y-1 text-xs leading-relaxed text-faint">
+          <li>Risk = chance of leaving 30+ min late or being cancelled.</li>
+          <li>High risk = day-of risk of 30% or more.</li>
+          <li>No plane record = the data does not show a usable earlier flight for this plane.</li>
+        </ul>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted">
+          The day-of forecast needs the plane's earlier flight. Many cancelled flights have no plane record in the data, so they get the
+          week-ahead forecast instead and can look low-risk.
         </p>
       </div>
       {!data || !shown ? (
@@ -205,7 +209,7 @@ function Browser({ index }: { index: Index }) {
       ) : shown.length === 0 ? (
         <p className="border-t border-line py-10 text-muted">No flights match these filters.</p>
       ) : (
-        <FlightList key={`${origin} ${date} ${byAirline} ${byDest}`} flights={shown} flagFrom={flagLine(data)} origin={origin} index={index} />
+        <FlightList key={`${origin} ${date} ${byAirline} ${byDest}`} flights={shown} origin={origin} index={index} />
       )}
       <Note>
         Times are local. One flight cannot tell you whether a forecast
