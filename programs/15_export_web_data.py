@@ -1,6 +1,6 @@
 """Export everything the static React site needs to web/public/data/ as compact JSON.
 Reads saved files only: nothing is re-scored and no result file is changed.
-  index.json               airports, airlines, city names, route miles, date range
+  index.json               airports, airlines, city names, route miles, date range, default day
   results.json             final test results, evening hazard ratio, R validation count
   insights.json            the five tables in output/insights/
   flights/EWR/2026-01-01.json   one airport-day of 2026 flights: forecasts and what happened
@@ -75,6 +75,15 @@ def load_flights(con):
     return n
 
 
+def most_cancelled_day(origin="EWR"):
+    """The day with the most cancelled flights at one airport, from the exported flight files.
+    The Flights page opens on it."""
+    outcome = FLIGHT_FIELDS.index("outcome")
+    cancelled = {path.stem: sum(f[outcome] == 2 for f in json.loads(path.read_text(encoding="utf-8")))
+                 for path in sorted((WEB / "flights" / origin).glob("*.json"))}
+    return max(cancelled, key=cancelled.get)
+
+
 def export_index(con):
     cities = airportsdata.load("IATA")
     first, last = con.execute("SELECT min(FL_DATE), max(FL_DATE) FROM flights").fetchone()
@@ -88,6 +97,7 @@ def export_index(con):
         "airports": AIRPORTS, "airlines": AIRLINES,
         "cities": {d: cities[d]["city"] for d in dests if d in cities},
         "miles": miles, "firstDate": str(first), "lastDate": str(last),
+        "defaultDate": most_cancelled_day(),
         "minRouteFlights": MIN_ROUTE_FLIGHTS,
         "flightFields": FLIGHT_FIELDS, "cellFields": CELL_FIELDS,
     })
@@ -102,6 +112,7 @@ def export_results():
         "comparisons": records(OUT / "test_comparisons.csv"),
         "pass": records(OUT / "test_pass.csv"),
         "calibration": records(OUT / "test_calibration_deciles.csv"),
+        "auc": records(OUT / "test_auc.csv"),
         "eveningHazard": {"ratio": round(float(evening["hazard_ratio"]), 4),
                           "lower": round(float(evening["lower_95"]), 4),
                           "upper": round(float(evening["upper_95"]), 4)},
@@ -169,10 +180,10 @@ def export_routes(con):
 def main():
     con = duckdb.connect()
     n = load_flights(con)
-    export_index(con)
     export_results()
     export_insights()
     days = export_flights(con)
+    export_index(con)  # reads the flight files written just above
     routes = export_routes(con)
     files = [p for p in WEB.rglob("*") if p.is_file()]
     size = sum(p.stat().st_size for p in files)

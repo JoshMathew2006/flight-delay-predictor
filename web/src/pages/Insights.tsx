@@ -11,6 +11,12 @@ const MEASURES: [Measure, string][] = [
   ['late_30_pct', '30+ min late'],
   ['cancelled_pct', 'Cancelled'],
 ]
+/** What a higher or longer line means, per measure. */
+const MEANS: Record<Measure, string> = {
+  on_time_pct: 'more flights on time',
+  late_30_pct: 'more flights 30+ min late',
+  cancelled_pct: 'more flights cancelled',
+}
 /** One remark per year-by-year chart. The rates are final, so these are fixed text. */
 const REMARKS: Record<Measure, string> = {
   on_time_pct: 'Slightly lower',
@@ -50,8 +56,8 @@ const FEATURES: Record<string, string> = {
   PREV_ARR_DELAY_KNOWN: 'Previous flight arrived late',
   EARLIER_FLIGHTS_TODAY: 'Earlier flights that day',
   EARLIER_MAX_DEP_DELAY_KNOWN: "Plane's worst delay that day",
-  ORIGIN_NOT_DEP15_RATE_3H: 'Airport now: 15+ min late',
-  ORIGIN_NOT_DEP30_RATE_3H: 'Airport now: 30+ min late',
+  ORIGIN_NOT_DEP15_RATE_3H: 'Airport, past 3 hours: 15+ min late',
+  ORIGIN_NOT_DEP30_RATE_3H: 'Airport, past 3 hours: 30+ min late',
   PREV_ORIGIN_NOT_DEP15_RATE_3H: 'Last airport: 15+ min late',
   PREV_ORIGIN_NOT_DEP30_RATE_3H: 'Last airport: 30+ min late',
 }
@@ -74,7 +80,7 @@ function SplitSection({ data }: { data: Data }) {
     >
       <div className="grid gap-x-10 gap-y-14 md:grid-cols-3">
         {MEASURES.map(([key, label]) => (
-          <Figure key={key} title={label}>
+          <Figure key={key} title={label} read={`Higher point = ${MEANS[key]}.`}>
             <PeriodLines rows={rows} series={[{ label: 'Share', color: ACCENT, values: rows.map((r) => r[key]), remark: REMARKS[key] }]} />
           </Figure>
         ))}
@@ -124,9 +130,10 @@ function GroupSection({ data, index }: { data: Data; index: Index }) {
         {MEASURES.map(([key, title]) => {
           const points = rows.map((r) => ({ label: label(r.level), value: r[key], flights: r.flights }))
           const lowest = key === 'on_time_pct' // for on-time flights, the lowest share is the worst
+          if (named) points.sort((a, b) => (lowest ? a.value - b.value : b.value - a.value)) // worst first
           const worstPoint = points.reduce((a, b) => ((lowest ? b.value < a.value : b.value > a.value) ? b : a))
           return (
-            <Figure key={key} title={title} sub={named && <>{lowest ? 'Lowest' : 'Highest'}: <span className="text-accent">{worstPoint.label}</span></>}>
+            <Figure key={key} title={title} read={named ? `Longer line = ${MEANS[key]}. Worst at the top.` : `Higher line = ${MEANS[key]}.`} sub={named && <>{lowest ? 'Lowest' : 'Highest'}: <span className="text-accent">{worstPoint.label}</span></>}>
               {named ? <DotRows rows={points} highlight={worstPoint.label} /> : <TrendLine rows={points} worst={lowest ? 'lowest' : 'highest'} />}
             </Figure>
           )
@@ -134,7 +141,7 @@ function GroupSection({ data, index }: { data: Data; index: Index }) {
       </div>
       <TableToggle head={['Group', ...RATE_HEAD]} rows={rows.map((r) => [label(r.level), ...rateCells(r)])} />
       <Note>
-        Share of all scheduled flights. Flights that left 15 to 29 minutes late are not in any of the three charts. Airlines fly different
+        Share of all scheduled flights. {named && 'Each chart has its own order, worst first. '}Flights that left 15 to 29 minutes late are not in any of the three charts. Airlines fly different
         routes at different times, so this is not a fair ranking. Groups with fewer than {MIN_GROUP_FLIGHTS} flights are hidden.
       </Note>
     </Section>
@@ -165,6 +172,7 @@ function RouteSection({ data, index }: { data: Data; index: Index }) {
         {lists.map(({ name, rows }) => (
           <Figure
             key={name}
+            read="Longer line = more flights late or cancelled. Both charts use the same scale."
             title={`${name === 'worst' ? 'Worst' : 'Best'} ${rows.length}: 30+ min late or cancelled`}
             sub={<>{name === 'worst' ? 'Highest' : 'Lowest'}: <span className="text-accent">{index.airports[rows[0].origin]} to {place(index, rows[0].dest)}</span></>}
           >
@@ -202,7 +210,7 @@ function ImportanceSection({ data }: { data: Data }) {
     >
       <div className="grid gap-x-20 gap-y-14 lg:grid-cols-2">
         {models.map(({ title, rows }) => (
-          <Figure key={title} title={`Top 10: ${title}`} sub={<>Most influence: <span className="text-accent">{featureName(rows[0].feature)}</span></>}>
+          <Figure key={title} read="Longer line = the forecast leans on it more." title={`Top 10: ${title}`} sub={<>Most influence: <span className="text-accent">{featureName(rows[0].feature)}</span></>}>
             <DotRows labelWidth="clamp(8.5rem, 38%, 12rem)" highlight={featureName(rows[0].feature)} rows={rows.map((r) => ({ label: featureName(r.feature), value: r.gain_pct }))} />
           </Figure>
         ))}
@@ -238,7 +246,7 @@ function CurveSection({ data }: { data: Data }) {
         </>
       }
     >
-      <Figure title="Share of flights still waiting to leave">
+      <Figure title="Share of flights still waiting to leave" read="Higher line = more flights still waiting. A faster drop means flights leave sooner.">
         <DepartureCurves rows={data.km} height={480} />
       </Figure>
       <TableToggle

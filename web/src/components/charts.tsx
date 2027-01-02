@@ -15,7 +15,8 @@ const BG = '#070b14'
 const GRID = '#1a2230'
 const INK = '#e6e9ef'
 const MUTED = '#9aa4b2'
-export const OUTCOME_COLOR: Record<Outcome, string> = { UNDER_30: '#3b475a', LATE_30_PLUS: ACCENT, CANCELLED: LIGHT }
+// The exception: what happened to a flight, in three colors. Always shown with a text label.
+export const OUTCOME_COLOR: Record<Outcome, string> = { UNDER_30: '#0d9488', LATE_30_PLUS: '#c98f00', CANCELLED: '#e5484d' }
 
 const MONO = "'JetBrains Mono Variable', monospace"
 const SANS = "'Mono Digits', 'Inter Variable', sans-serif"
@@ -45,16 +46,27 @@ function TipBox({ title, lines }: { title: ReactNode; lines: [string, string][] 
   )
 }
 
-/** Colour key for the outcome squares on the Flights page. */
+/** Marks a flight the forecast rated among the day's riskiest. Filled if it was then late or cancelled. */
+export function Flag({ hit }: { hit: boolean }) {
+  return (
+    <span className={`border border-ink px-1.5 font-mono text-[0.625rem] uppercase leading-4 ${hit ? 'bg-ink text-bg' : 'text-ink'}`}>
+      Flagged
+    </span>
+  )
+}
+
+/** Key for the outcome squares and flags on the Flights page. */
 export function OutcomeKey() {
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
       {(Object.keys(OUTCOME_COLOR) as Outcome[]).map((outcome) => (
         <li key={outcome} className="flex items-center gap-2">
-          <span aria-hidden className="size-2" style={{ background: OUTCOME_COLOR[outcome] }} />
+          <span aria-hidden className="size-2.5" style={{ background: OUTCOME_COLOR[outcome] }} />
           {OUTCOME_LABEL[outcome]}
         </li>
       ))}
+      <li className="flex items-center gap-2"><Flag hit /> and was late or cancelled</li>
+      <li className="flex items-center gap-2"><Flag hit={false} /> but left under 30 min late</li>
     </ul>
   )
 }

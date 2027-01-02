@@ -29,6 +29,8 @@ export interface Index {
   miles: Record<string, Record<string, number>>
   firstDate: string
   lastDate: string
+  /** The day with the most cancellations at Newark. The Flights page opens on it. */
+  defaultDate: string
   minRouteFlights: number
 }
 
@@ -46,6 +48,7 @@ export interface Results {
   pass: {
     model: Model
     comparison: Model
+    role: string
     beats_comparison: boolean
     good_deciles_UNDER_30: number
     good_deciles_LATE_30_PLUS: number
@@ -62,6 +65,7 @@ export interface Results {
     gap_pts: number
     within_3_pts: boolean
   }[]
+  auc: { model: Model; outcome: Outcome; observed_rate: number; roc_auc: number; pr_auc: number }[]
   eveningHazard: { ratio: number; lower: number; upper: number }
   rValidation: { checks: number; matched: number }
 }

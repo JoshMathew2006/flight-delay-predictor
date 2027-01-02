@@ -45,7 +45,8 @@ export default function Findings({ results, insights }: { results: Results; insi
   const compare = (model: string, other: string) =>
     results.comparisons.find((c) => c.model === model && c.comparison === other)!
   const early = compare('early', 'baseline')
-  const sameDay = compare('same_day', 'early')
+  const sameDay = compare('same_day', 'baseline')
+  const sameDayVsEarly = compare('same_day', 'early')
   const airport = (code: string) => insights.groups.find((g) => g.grouping === 'airport' && g.level === code)!
   const period = (split: string) => insights.split.find((s) => s.months === 'Jan-Aug' && s.split === split)!
   const before = period('TRAIN')
@@ -112,14 +113,15 @@ export default function Findings({ results, insights }: { results: Results; insi
             />
           </Figure>
         }
-        caption="change in forecast error, day-of vs week-ahead (Brier score, lower is better)"
+        caption={`change in forecast error, day-of vs simple average: ${pct(100 * (1 - brier('same_day').brier / brier('baseline').brier), 0)} less error (Brier score, lower is better)`}
         title="The signal is in day-of information"
       >
         A week ahead, the model is only slightly better than a simple average of past flights: its error was {score(brier('early').brier)},
         against {score(brier('baseline').brier)}. That change of <Num>{signed(early.difference, 3)}</Num> is small but unlikely to be luck: the
         likely range is <Num>{signed(early.ci_lower, 3)}</Num> to <Num>{signed(early.ci_upper, 3)}</Num>{' '}
         <span className="text-sm text-faint">(95% confidence interval)</span>. Three hours ahead, the model also knows how the plane and the
-        airports are running that day, and the error drops to {score(brier('same_day').brier)}.
+        airports are running that day, and the error drops to {score(brier('same_day').brier)}, a change of{' '}
+        <Num>{signed(sameDayVsEarly.difference, 3)}</Num> from the week-ahead forecast.
       </Finding>
       <Finding
         topic="Cancellations · 2026"

@@ -1,11 +1,11 @@
 # Flight Delay Predictor: Project Plan
 
 ## Status
-- Last session done: 8 (README), 2026-12-31; live site review fixes made after it (count-up numbers, wording, globe fallback, link previews), plus radar logo, matching favicon and nav hover
+- Last session done: 8 (README), 2026-12-31; live site review fixes made after it (count-up numbers, wording, globe fallback, link previews), plus radar logo, matching favicon and nav hover; README live link and screenshot added, unused .streamlit/ removed (2027-01-01); site review fixes: AUC section, clearer labels, Start here links, stormy default day, flagged flights (2027-01-02)
 - Last dbt build: PASS=5; same_day_features 1,700,525 rows
 - Final test (Brier): simple average 0.337, early 0.329 (PASS), same-day 0.271 (beats early, FAIL on calibration)
-- Open issues: README still has placeholders for the live site link and hero screenshot; early model stopped at 22 rounds (noted, not changed)
-- Next step: site is live at flight-delay-predictor-sand.vercel.app; fill in the two README placeholders; Sessions 9 and 10 are optional
+- Open issues: early model stopped at 22 rounds (noted, not changed)
+- Next step: site is live at flight-delay-predictor-sand.vercel.app; nothing required is left; Sessions 9 and 10 are optional
 
 ## Goal
 For flights leaving EWR, JFK, LGA, or PHL, forecast the chance a flight:

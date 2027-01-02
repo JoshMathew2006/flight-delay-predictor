@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import { CalibrationChart } from '../components/charts'
 import { Choice, Figure, Label, Note, Num, PageTitle, Pending, Section, StackedTable, TableToggle } from '../components/ui'
-import type { Model, Results as Data } from '../lib/data'
+import type { Model, Outcome, Results as Data } from '../lib/data'
 import { count, MODEL_LABEL, OUTCOME_LABEL, OUTCOMES, pct, signed, useData } from '../lib/data'
 import { CountUp } from '../lib/motion'
 
+const PLAN = 'https://github.com/JoshMathew2006/flight-delay-predictor/blob/main/docs/analysis_plan.md'
 const MODELS = Object.entries(MODEL_LABEL) as [Model, string][]
 const ROLES: Record<string, string> = {
   'primary 1': 'Main comparison 1 (primary)',
   'primary 2': 'Main comparison 2 (primary)',
-  supporting: 'Supporting comparison',
+  'sensitivity analysis': 'Extra test (sensitivity analysis)',
 }
+const versus = (c: { model: Model; comparison: Model }) => (
+  <><Label text={MODEL_LABEL[c.model]} /><br /><span className="text-muted">vs</span> <Label text={MODEL_LABEL[c.comparison]} /></>
+)
 const EXTRA = <span className="text-faint">Extra test</span>
 /** Did the percentages hold up? The extra test is labeled, not graded. */
 const heldUp = (p: Data['pass'][number]) =>
@@ -24,14 +28,13 @@ function Accuracy({ data }: { data: Data }) {
       intro="Each forecast was compared with a simpler one. Below zero means it made smaller errors. The likely range shows how much the improvement could shift by chance."
     >
       <StackedTable
-        head={['Forecast', 'Beat it?', 'Change in error', 'Likely range (95% confidence interval)', 'Purpose']}
-        text={[1, 4]}
+        head={['Forecast', 'Beat it?', 'Change in error', 'Likely range (95% confidence interval)']}
+        text={[1]}
         rows={data.comparisons.map((c) => [
-          <><Label text={MODEL_LABEL[c.model]} /><br /><span className="text-muted">vs</span> <Label text={MODEL_LABEL[c.comparison]} /></>,
+          versus(c),
           c.beats_comparison ? <span><span aria-hidden className="text-accent">✓</span> Yes</span> : 'No',
           signed(c.difference, 3),
           `${signed(c.ci_lower, 3)} to ${signed(c.ci_upper, 3)}`,
-          c.role === 'sensitivity analysis' ? EXTRA : <Label text={ROLES[c.role] ?? c.role} />,
         ])}
       />
       <Note>Every likely range stays below zero, so none of these improvements looks like luck.</Note>
@@ -56,6 +59,41 @@ function Accuracy({ data }: { data: Data }) {
   )
 }
 
+/** How well each forecast sorts flights from low to high risk, from output/test_auc.csv. */
+function Ranking({ data }: { data: Data }) {
+  const auc = (model: Model, outcome: Outcome) => data.auc.find((a) => a.model === model && a.outcome === outcome)!.roc_auc
+  const link = 'text-ink underline decoration-line underline-offset-4 hover:text-accent'
+  return (
+    <Section
+      eyebrow="Test score · 2026"
+      title="Ranking accuracy (AUC)"
+      intro={
+        <>
+          0.5 is a coin flip and 1 is perfect; the day-of forecast ranks cancellation risk at{' '}
+          <Num className="text-accent">{auc('same_day', 'CANCELLED').toFixed(2)}</Num>.
+        </>
+      }
+    >
+      <StackedTable
+        head={['Forecast', ...OUTCOMES.map((o) => OUTCOME_LABEL[o])]}
+        rows={MODELS.map(([model, label]) => [<Label text={label} />, ...OUTCOMES.map((o) => auc(model, o).toFixed(2))])}
+      />
+      <TableToggle
+        head={['Forecast', 'Outcome', 'Share of flights', 'ROC AUC', 'PR AUC']}
+        text={[1]}
+        rows={data.auc.map((a) => [
+          <Label text={MODEL_LABEL[a.model]} />, OUTCOME_LABEL[a.outcome], pct(100 * a.observed_rate), a.roc_auc.toFixed(3), a.pr_auc.toFixed(3),
+        ])}
+      />
+      <Note>For PR AUC, a coin flip scores the same as the share of flights with that outcome, so compare it with that column, not with 0.5.</Note>
+      <p className="mt-8 text-sm text-muted">
+        Methods: <a className={link} href={PLAN} target="_blank" rel="noreferrer">analysis plan</a> and its{' '}
+        <a className={link} href={`${PLAN}#9-deviation-log`} target="_blank" rel="noreferrer">deviation log</a> on GitHub.
+      </p>
+    </Section>
+  )
+}
+
 function Calibration({ data }: { data: Data }) {
   const [model, setModel] = useState<Model>('early')
   const rows = data.calibration.filter((d) => d.model === model)
@@ -68,7 +106,7 @@ function Calibration({ data }: { data: Data }) {
       </p>
       <div className="mt-8">
         <StackedTable
-          head={['Forecast', `Groups within 3 points (${OUTCOMES.map((o) => OUTCOME_LABEL[o].toLowerCase()).join(' / ')})`, 'Hold up?']}
+          head={['Forecast', `Groups within 3 points: ${OUTCOMES.map((o) => OUTCOME_LABEL[o].toLowerCase()).join(' / ')}`, 'Hold up?']}
           rows={data.pass.map((p) => [
             <Label text={MODEL_LABEL[p.model]} />,
             `${OUTCOMES.map((o) => p[`good_deciles_${o}`]).join(' / ')} of 10`,
@@ -116,6 +154,7 @@ function Calibration({ data }: { data: Data }) {
 
 /** Everything the plan asked for before the test, collapsed at the bottom of the page. */
 function FullResults({ data }: { data: Data }) {
+  const metRule = (p: Data['pass'][number]) => (p.passes ? 'Yes' : p.beats_comparison ? 'No (met part 1 only)' : 'No')
   return (
     <details className="holo-rule border-t border-line pb-10 pt-16">
       <summary className="w-fit text-muted hover:text-ink">Full pre-registered results</summary>
@@ -127,20 +166,21 @@ function FullResults({ data }: { data: Data }) {
       </p>
       <div className="mt-8">
         <StackedTable
-          head={['Forecast', 'Compared with', 'Beats it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Met the rule?']}
+          head={['Forecast', 'Purpose', 'Beats it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Met the rule?']}
           text={[1, 2]}
           rows={data.pass.map((p) => [
-            <Label text={MODEL_LABEL[p.model]} />,
-            <Label text={MODEL_LABEL[p.comparison]} />,
+            versus(p),
+            <Label text={ROLES[p.role] ?? p.role} />,
             p.beats_comparison ? 'Yes' : 'No',
             ...OUTCOMES.map((o) => {
               const good = p[`good_deciles_${o}`]
               return <span className={good >= 8 ? '' : 'text-faint'}>{good}/10</span>
             }),
-            heldUp(p),
+            <Label text={metRule(p)} />,
           ])}
         />
       </div>
+      <Note>Day-of vs the simple average is a supporting comparison, so the rule was not applied to it.</Note>
     </details>
   )
 }
@@ -165,7 +205,7 @@ export default function Results() {
           )}
         </p>
       </PageTitle>
-      {data ? <><Accuracy data={data} /><Calibration data={data} /><FullResults data={data} /></> : <Pending failed={failed} />}
+      {data ? <><Accuracy data={data} /><Ranking data={data} /><Calibration data={data} /><FullResults data={data} /></> : <Pending failed={failed} />}
     </>
   )
 }

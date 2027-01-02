@@ -66,10 +66,10 @@ function Explorer({ index }: { index: Index }) {
               <Choice label="Break down by" options={[['hour', 'By scheduled hour'], ['weekday', 'By weekday']]} value={by} onChange={setBy} />
             </div>
             <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
-              <Figure title="Average chance of leaving 30+ min late">
+              <Figure title="Average chance of leaving 30+ min late" read="Higher line = more likely to leave 30+ min late.">
                 <PairLines rows={line('earlyLate', 'sameDayLate')} />
               </Figure>
-              <Figure title="Average chance of being cancelled">
+              <Figure title="Average chance of being cancelled" read="Higher line = more likely to be cancelled.">
                 <PairLines rows={line('earlyCancelled', 'sameDayCancelled')} />
               </Figure>
             </div>
@@ -122,7 +122,8 @@ export default function RouteExplorer() {
   return (
     <>
       <PageTitle eyebrow="By hour and weekday · 2026" title="Route Explorer">
-        This page shows which hours and weekdays the forecasts rated riskiest on each route. Use it to pick times that are less likely to run late.
+        This page shows which hours and weekdays the forecasts rated riskiest on each route. When you
+        are planning a trip, use the week-ahead line. The day-of line shows how risk looked on the day, which you cannot know in advance.
       </PageTitle>
       {data ? <Explorer index={data} /> : <Pending failed={failed} />}
     </>

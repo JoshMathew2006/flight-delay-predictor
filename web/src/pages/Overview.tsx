@@ -31,6 +31,12 @@ const GLOSSARY: [string, string, string][] = [
   ['Extra test', 'sensitivity analysis', 'The same question asked a slightly different way, to see whether the answer changes.'],
 ]
 
+const START: [string, string, string][] = [
+  ['/flights', 'See a real day of flights', 'Flights'],
+  ['/results', 'How accurate is it?', 'Results'],
+  ['/insights', 'What drives delays?', 'Insights'],
+]
+
 /** Shown until results.json loads, so the headline is complete from the first paint. Same final result. */
 const ERROR_CUT = 19
 
@@ -64,6 +70,20 @@ export default function Overview() {
         <HeroGlobe insights={insights.data} className="mt-10 pb-10 lg:absolute lg:-right-36 lg:top-2 lg:mt-0 lg:pb-0 lg:w-[44rem] xl:-right-48" />
       </div>
 
+      <nav aria-label="Start here" className="border-t border-line pb-14 pt-8 sm:pb-20">
+        <Eyebrow>Start here</Eyebrow>
+        <ul className="mt-4 grid gap-x-10 sm:grid-cols-3">
+          {START.map(([to, question, page]) => (
+            <li key={to}>
+              <Link to={to} className="group flex items-baseline justify-between gap-4 border-b border-line py-4 hover:border-accent hover:text-accent">
+                <span className="font-medium">{question}</span>
+                <span className="whitespace-nowrap text-sm text-muted group-hover:text-accent">{page} <span aria-hidden>→</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <section>
         <h2 className="display holo-rule border-t border-line pb-12 pt-14 text-3xl sm:pt-20 sm:text-4xl">Key findings</h2>
         {results.data && insights.data ? (
@@ -88,7 +108,7 @@ export default function Overview() {
       <div className="grid gap-x-20 gap-y-6 holo-rule border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
         <p className="text-xl leading-relaxed text-ink">
           This site shows how well a computer model can forecast late and cancelled flights from Newark, JFK, LaGuardia and
-          Philadelphia. An honest forecast helps you decide when to book, leave extra time, or make a backup plan.
+          Philadelphia. An honest forecast helps you decide on the day whether to leave extra time or make a backup plan.
         </p>
         <div>
           <p>

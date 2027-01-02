@@ -22,7 +22,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 export function PageTitle({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
-    <div className="max-w-3xl pb-14 pt-14 sm:pb-20 sm:pt-20">
+    <div className="page-title max-w-3xl pb-14 pt-14 sm:pb-20 sm:pt-20">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h1 className="display mt-4 text-5xl sm:text-7xl">{title}</h1>
       <div className="mt-6 text-lg leading-relaxed text-muted">{children}</div>
@@ -51,13 +51,14 @@ export function Section({
   )
 }
 
-/** A chart with its title. `sub` says what is measured. */
-export function Figure({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+/** A chart with its title. `sub` says what is measured, and `read` how to read the chart. */
+export function Figure({ title, sub, read, children }: { title: string; sub?: ReactNode; read?: string; children: ReactNode }) {
   return (
     <figure className="min-w-0">
       <figcaption className="mb-5">
         <h3 className="font-medium"><Label text={title} /></h3>
         {sub && <p className="mt-1 text-sm text-faint">{sub}</p>}
+        {read && <p className="mt-1 text-sm text-muted"><span className="text-faint">How to read this:</span> {read}</p>}
       </figcaption>
       <Reveal>{children}</Reveal>
     </figure>

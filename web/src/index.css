@@ -89,6 +89,11 @@ summary {
   background: linear-gradient(rgb(45 212 191 / 0.55) 9px, var(--color-ink) 9px);
   clip-path: polygon(0 0, 200px 0, 193px 7px, 0 7px, 0 11px, 100px 11px, 93px 18px, 0 18px);
 }
+/* No bars right under a page intro, only the line. */
+.page-title + .holo-rule::before,
+.page-title + .holo-rule::after {
+  display: none;
+}
 /* The hologram inside the outline. */
 .holo-rule::after {
   height: 7px;
