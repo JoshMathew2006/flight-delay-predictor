@@ -3,22 +3,23 @@
 Built by Josh Mathew · [LinkedIn](https://linkedin.com/in/josh-mathew--/)
 
 **How early can you tell if your flight will be delayed?**
-A week ahead, barely. Three hours ahead, much better: knowing how the plane and airports are running that day cuts forecast error 19% compared with a simple average of past flights.
+A week ahead, barely. Three hours ahead, much better: knowing how the plane and airports are running that day cuts error 19% compared with a simple average of past flights.
 
 **[Live site](https://flight-delay-predictor-sand.vercel.app/)**
 
-![Flight Delay Predictor overview](web/public/og.png)
+![The site's Overview page: "How early can you tell if your flight will be delayed?" beside a dotted globe of flight routes](web/public/og.png)
 
 The project forecasts flights leaving Newark (EWR), JFK, LaGuardia (LGA) and Philadelphia (PHL).
-Each flight gets the chance of three outcomes: leaving under 30 minutes late, leaving 30+ minutes late, or being cancelled.
+Each flight gets a week-ahead forecast (7 days before) and a day-of forecast (3 hours before).
+Both give the chance of leaving under 30 min late, leaving 30+ min late, or being cancelled.
 
 ## Key findings
 
-- **The signal is in day-of information.** Three hours before departure, forecast error drops to 0.271, from 0.337 for the simple average (Brier score, lower is better).
-- **A week ahead, the gain is small but real.** Error was 0.329 against 0.337. The change of −0.008 is unlikely to be luck (95% confidence interval −0.011 to −0.005).
-- **Delays build through the day.** In 2023-24, 24.4% of evening flights had still not left 30 minutes after their scheduled time, against 9.5% of morning flights. Evening flights left at 0.63 times the morning pace (hazard ratio, averaged over the wait).
+- **The useful information comes on the day.** With the day-of forecast, error drops to 0.271, from 0.337 for the simple average (Brier score, lower is better).
+- **A week ahead, the gain is small.** Error was 0.329 against 0.337. The change of −0.008 is unlikely to be luck (95% confidence interval −0.011 to −0.005).
+- **Delays build through the day.** In 2023-24, 24.4% of evening flights had still not left 30 minutes after their scheduled time, against 9.5% of morning flights. While waiting, evening flights left at 0.63 times the pace of morning flights (hazard ratio, an average over the wait).
 - **Newark was the worst of the four airports.** In 2023-24 it had the most cancellations (2.6%) and the fewest flights leaving on time (75.4% left less than 15 minutes late).
-- **Cancellations jumped in 2026.** From January to August, 4.8% of flights were cancelled, against 2.8% in the same months of 2023-24. Long delays barely changed (16.0% then, 15.8% in 2026).
+- **Cancellations jumped in 2026.** From January to August, 4.8% of flights were cancelled, against 2.8% in the same months of 2023-24. The share leaving 30+ min late barely changed (16.0% then, 15.8% in 2026).
 
 ## How it was built
 
@@ -27,24 +28,24 @@ Each flight gets the chance of three outcomes: leaving under 30 minutes late, le
 - **No peeking at the future (leakage controls):** each forecast uses only what was known when it was made. Automated dbt tests fail the build if a feature table contains an outcome, or uses an earlier flight's delay before it was known.
 - **Models:** LightGBM learned from 2023-24, then was tuned and calibrated on 2025.
 - **One-time test:** the frozen models were scored once on 306,561 flights from 2026.
-- **Independent check in R:** R rebuilt the flight counts, departure percentages and time-of-day comparison. All 40 of 40 checks matched.
+- **Independent check in R:** R rebuilt the flight counts, departure percentages and time-of-day comparison. All 40 checks matched.
 - **Website:** React and Three.js, served as static files with no backend.
 
 ## Results
 
 Final test on 306,561 flights over 243 days in 2026:
 
-| Forecast | Forecast error (95% CI) | Change vs simple average (95% CI) |
+| Forecast | Forecast error (likely range) | Change vs simple average (likely range) |
 |---|---|---|
-| Simple average (baseline) | 0.337 (0.307 to 0.368) | – |
+| Simple average (comparison) | 0.337 (0.307 to 0.368) | – |
 | Week-ahead (7 days before) | 0.329 (0.302 to 0.358) | −0.008 (−0.011 to −0.005) |
 | Day-of (3 hours before) | **0.271** (0.250 to 0.294) | **−0.066** (−0.075 to −0.057) |
 
 Forecast error is the multiclass Brier score: 0 is perfect and 2 is the worst possible.
 The simple average uses 2023-24 rates for the same airport, airline and time of day.
-Intervals come from resampling whole days (bootstrap). The error ranges overlap because some days are hard for every forecast. The last column compares the forecasts on the same days, so it is the fairer test.
+The likely range is a 95% confidence interval, from resampling whole days (bootstrap). The error ranges overlap because some days are hard for every forecast. The last column compares the forecasts on the same days, so it is the fairer test.
 
-**Do the percentages hold up? (calibration)** When a forecast says 20%, it should happen about 20% of the time. I split flights into 10 risk groups and counted those where the forecast was within 3 points of reality. The target, set before the test, was at least 8 of 10 for every outcome.
+**Do the percentages hold up? (calibration)** When a forecast says 20%, it should happen about 20% of the time. I split flights into 10 risk groups and counted those where the forecast was within 3 points of what really happened. The target, set before the test, was at least 8 of 10 for every outcome.
 
 | Forecast | Under 30 min late | 30+ min late | Cancelled | Met the target? |
 |---|---|---|---|---|

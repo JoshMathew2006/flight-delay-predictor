@@ -24,7 +24,7 @@ function Accuracy({ data }: { data: Data }) {
   return (
     <Section
       eyebrow="Test score · 2026"
-      title="Accuracy: did it beat the comparison?"
+      title="Accuracy: did each forecast beat its comparison?"
       intro="Each forecast was compared with a simpler one. Below zero means it made smaller errors. The likely range shows how much the improvement could shift by chance."
     >
       <StackedTable
@@ -69,7 +69,8 @@ function Ranking({ data }: { data: Data }) {
       title="Ranking accuracy (AUC)"
       intro={
         <>
-          0.5 is a coin flip and 1 is perfect; the day-of forecast ranks cancellation risk at{' '}
+          How well each forecast tells apart the flights that had an outcome from those that did not. 0.5 is a coin flip and 1 is perfect.
+          For cancellations, the day-of forecast scores{' '}
           <Num className="text-accent">{auc('same_day', 'CANCELLED').toFixed(2)}</Num>.
         </>
       }
@@ -85,10 +86,10 @@ function Ranking({ data }: { data: Data }) {
           <Label text={MODEL_LABEL[a.model]} />, OUTCOME_LABEL[a.outcome], pct(100 * a.observed_rate), a.roc_auc.toFixed(3), a.pr_auc.toFixed(3),
         ])}
       />
-      <Note>For PR AUC, a coin flip scores the same as the share of flights with that outcome, so compare it with that column, not with 0.5.</Note>
+      <Note>The table adds PR AUC, a second score that suits rare outcomes. There, a coin flip scores the same as the "Share of flights" column, not 0.5.</Note>
       <p className="mt-8 text-sm text-muted">
-        Methods: <a className={link} href={PLAN} target="_blank" rel="noreferrer">analysis plan</a> and its{' '}
-        <a className={link} href={`${PLAN}#9-deviation-log`} target="_blank" rel="noreferrer">deviation log</a> on GitHub.
+        Methods: read the <a className={link} href={PLAN} target="_blank" rel="noreferrer">analysis plan</a> and its{' '}
+        <a className={link} href={`${PLAN}#9-deviation-log`} target="_blank" rel="noreferrer">log of changes</a> (deviation log) on GitHub.
       </p>
     </Section>
   )
@@ -106,7 +107,7 @@ function Calibration({ data }: { data: Data }) {
       </p>
       <div className="mt-8">
         <StackedTable
-          head={['Forecast', `Groups within 3 points: ${OUTCOMES.map((o) => OUTCOME_LABEL[o].toLowerCase()).join(' / ')}`, 'Hold up?']}
+          head={['Forecast', `Groups within 3 points: ${OUTCOMES.map((o) => OUTCOME_LABEL[o].toLowerCase()).join(' / ')}`, 'Did they hold up?']}
           rows={data.pass.map((p) => [
             <Label text={MODEL_LABEL[p.model]} />,
             `${OUTCOMES.map((o) => p[`good_deciles_${o}`]).join(' / ')} of 10`,
@@ -116,7 +117,8 @@ function Calibration({ data }: { data: Data }) {
       </div>
       <p className="mb-10 mt-6 max-w-2xl text-sm leading-relaxed text-muted">
         In 2026, cancellations rose sharply (2.8% to 4.8% of flights, January to August), so the day-of forecast's chances ran a few points
-        off in some groups. Recalibrating on recent months is the natural next step.
+        off in some groups. The natural next step is to adjust the forecasts using recent
+        months (recalibration).
       </p>
       <Choice label="Forecast" options={MODELS.map(([key, label]) => [key, <Label key={key} text={label} />])} value={model} onChange={setModel} />
       <p className="mt-6 max-w-2xl text-sm leading-relaxed text-faint">
@@ -157,16 +159,16 @@ function FullResults({ data }: { data: Data }) {
   const metRule = (p: Data['pass'][number]) => (p.passes ? 'Yes' : p.beats_comparison ? 'No (met part 1 only)' : 'No')
   return (
     <details className="holo-rule border-t border-line pb-10 pt-16">
-      <summary className="w-fit text-muted hover:text-ink">Full pre-registered results</summary>
+      <summary className="w-fit text-muted hover:text-ink">Full results against the rule set before the test (pre-registered)</summary>
       <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
-        The rules were written down before the test, so they could not be bent to fit the results. A forecast must beat its comparison. Its
-        percentages must also be within 3 points of what really happened in at least 8 of 10 risk groups, for all three outcomes. The
-        week-ahead forecast met both parts. The day-of forecast met the first part but not the second, so it did not meet the full rule.
-        Neither did the extra test.
+        The rule was written down before the test, so it could not be bent to fit the results. Part 1: a forecast must beat its comparison.
+        Part 2: its percentages must be within 3 points of what really happened in at least 8 of 10 risk groups, for all three outcomes. The
+        week-ahead forecast met both parts. The day-of forecast met part 1 but not part 2, so it did not meet the full rule. Neither did the
+        extra test.
       </p>
       <div className="mt-8">
         <StackedTable
-          head={['Forecast', 'Purpose', 'Beats it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Met the rule?']}
+          head={['Forecast', 'Purpose', 'Beat it?', ...OUTCOMES.map((o) => OUTCOME_LABEL[o]), 'Met the rule?']}
           text={[1, 2]}
           rows={data.pass.map((p) => [
             versus(p),
@@ -191,8 +193,8 @@ export default function Results() {
     <>
       <PageTitle eyebrow="The test · 2026" title="Results">
         <p className="text-ink">
-          All three forecasts beat their comparison on 2026 flights the models never saw. The day-of forecast cut error 19% vs the simple
-          average.
+          Both forecasts, and one extra test, beat their comparison on 2026 flights the model had never seen. The day-of forecast cut error
+          19% compared with the simple average.
         </p>
         <p className="mt-4 text-base">
           {data ? (

@@ -66,12 +66,11 @@ export default function Findings({ results, insights }: { results: Results; insi
             <DepartureCurves rows={insights.km} />
           </Figure>
         }
-        caption="pace of leaving, evening vs morning (hazard ratio, 1 = same pace)"
+        caption="how fast evening flights leave compared with morning flights (hazard ratio, 1 = same pace)"
         title="Delays build through the day"
       >
         Evening flights wait longer to leave than morning flights. In 2023-24, <Num>{pct(at30.EVENING)}</Num> of evening flights had still not left 30 minutes after their scheduled time. For
-        morning flights it was <Num>{pct(at30.MORNING)}</Num>. The pace figure is an average, because the gap changes the longer flights
-        wait.
+        morning flights it was <Num>{pct(at30.MORNING)}</Num>. The pace is an average, because the gap changes the longer flights wait.
       </Finding>
       <Finding
         topic="Airports · 2023-24"
@@ -92,8 +91,8 @@ export default function Findings({ results, insights }: { results: Results; insi
         title="Newark was the worst of the four airports"
       >
         Newark had the most cancellations and the fewest flights leaving on time: <Num>{pct(airport('EWR').on_time_pct)}</Num> left less than
-        15 minutes late. For delays of 30+ minutes, JFK was slightly worse, at <Num>{pct(airport('JFK').late_30_pct)}</Num> against{' '}
-        <Num>{pct(airport('EWR').late_30_pct)}</Num> for Newark.
+        15 minutes late. JFK had slightly more flights leave 30+ min late: <Num>{pct(airport('JFK').late_30_pct)}</Num>, against{' '}
+        <Num>{pct(airport('EWR').late_30_pct)}</Num> at Newark.
       </Finding>
       <Finding
         topic="Forecast error · day-of"
@@ -113,8 +112,8 @@ export default function Findings({ results, insights }: { results: Results; insi
             />
           </Figure>
         }
-        caption={`change in forecast error, day-of vs simple average: ${pct(100 * (1 - brier('same_day').brier / brier('baseline').brier), 0)} less error (Brier score, lower is better)`}
-        title="The signal is in day-of information"
+        caption={`change in forecast error compared with the simple average: ${pct(100 * (1 - brier('same_day').brier / brier('baseline').brier), 0)} less (Brier score, lower is better)`}
+        title="The useful information comes on the day"
       >
         A week ahead, the model is only slightly better than a simple average of past flights: its error was {score(brier('early').brier)},
         against {score(brier('baseline').brier)}. That change of <Num>{signed(early.difference, 3)}</Num> is small but unlikely to be luck: the
@@ -128,7 +127,7 @@ export default function Findings({ results, insights }: { results: Results; insi
         value={after.cancelled_pct}
         format={(v) => pct(v)}
         chart={
-          <Figure title="Late and cancelled flights by year" sub="Share of flights, January to August only">
+          <Figure title="30+ min late and cancelled flights, by year" sub="Share of flights, January to August only">
             <PeriodLines
               height={360}
               rows={PERIODS.map(([split, label, detail]) => ({ label, detail, flights: period(split).flights }))}
@@ -147,8 +146,8 @@ export default function Findings({ results, insights }: { results: Results; insi
         caption="of flights cancelled, January to August 2026"
         title="Far more flights were cancelled in 2026 than in the years the model learned from"
       >
-        In the same months of 2023-24, <Num>{pct(before.cancelled_pct)}</Num> of flights were cancelled. Long delays barely changed:{' '}
-        <Num>{pct(before.late_30_pct)}</Num> of flights left 30+ minutes late then, and <Num>{pct(after.late_30_pct)}</Num> in 2026.
+        In the same months of 2023-24, <Num>{pct(before.cancelled_pct)}</Num> of flights were cancelled. The share leaving 30+ min late barely
+        changed: <Num>{pct(before.late_30_pct)}</Num> then, and <Num>{pct(after.late_30_pct)}</Num> in 2026.
       </Finding>
     </ul>
   )

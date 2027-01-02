@@ -581,7 +581,7 @@ export default function GlobeScene(props: Props): ReactNode {
         <div ref={tip} className="pointer-events-none absolute left-0 top-0 z-20 whitespace-nowrap border border-line bg-panel px-4 py-3 text-xs text-muted opacity-0">
           <p className="text-sm font-medium text-ink">{airport.name}</p>
           <p className="mt-1.5"><Num className="text-ink">{count(airport.flights2026)}</Num> flights in 2026 (Jan-Aug)</p>
-          {past && <p className="mt-1"><Num className="text-ink">{pct(past.on_time_pct)}</Num> left on time in 2023-24</p>}
+          {past && <p className="mt-1"><Num className="text-ink">{pct(past.on_time_pct)}</Num> left under 15 min late in 2023-24</p>}
         </div>
       )}
     </div>

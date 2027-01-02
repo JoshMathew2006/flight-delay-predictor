@@ -56,7 +56,7 @@ function Explorer({ index }: { index: Index }) {
             title={`${index.airports[origin]} to ${place(index, dest)}`}
             intro={
               <>
-                Average forecasts over <Num className="text-ink">{count(average(cells).flights)}</Num> flights,{' '}
+                These are the average forecasts for <Num className="text-ink">{count(average(cells).flights)}</Num> flights on{' '}
                 {airline ? airlineName(index, airline) : 'all airlines'}, January to August <Num>2026</Num>.
               </>
             }

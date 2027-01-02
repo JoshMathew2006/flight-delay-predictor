@@ -14,7 +14,7 @@ function whatHappened(flight: FlightRow) {
   const [, , , , , , , , outcome, depTime, delay, reason, diverted] = flight
   if (outcome === 2) return `Cancelled${reason && REASONS[reason] ? ` (reason: ${REASONS[reason]})` : ''}`
   const text = `Left at ${clock(depTime)}, ${delay ? `${count(delay)} min late` : 'on time or early'}`
-  return diverted ? `${text}. It was later diverted to another airport` : text
+  return diverted ? `${text}, then diverted to another airport` : text
 }
 
 function Forecast({ title, late, cancelled }: { title: string; late: number; cancelled: number }) {
@@ -196,8 +196,7 @@ function Browser({ index }: { index: Index }) {
         <OutcomeKey />
         <ul className="w-full space-y-1 text-xs leading-relaxed text-faint">
           <li>Risk = chance of leaving 30+ min late or being cancelled.</li>
-          <li>High risk = day-of risk of 30% or more.</li>
-          <li>No plane record = the data does not show a usable earlier flight for this plane.</li>
+          <li>No plane record = the data has no usable earlier flight for this plane.</li>
         </ul>
         <p className="max-w-2xl text-sm leading-relaxed text-muted">
           The day-of forecast needs the plane's earlier flight. Many cancelled flights have no plane record in the data, so they get the
@@ -212,8 +211,7 @@ function Browser({ index }: { index: Index }) {
         <FlightList key={`${origin} ${date} ${byAirline} ${byDest}`} flights={shown} origin={origin} index={index} />
       )}
       <Note>
-        Times are local. One flight cannot tell you whether a forecast
-        is good. Even a 20% risk should come true about 1 time in 5.
+        Times are local. One flight cannot show whether the forecasts are good: a 20% risk should still come true about 1 time in 5.
       </Note>
     </>
   )
@@ -224,8 +222,7 @@ export default function Flights() {
   return (
     <>
       <PageTitle eyebrow="Look up · January to August 2026" title="Flights">
-        Pick an airport and a day in 2026 to see what the model expected for each flight and what really happened. It lets you judge the
-        forecasts on real flights, hits and misses alike.
+        Pick an airport and a day in 2026 to see what each flight's forecasts said and what really happened, hits and false alarms alike.
       </PageTitle>
       {data ? <Browser index={data} /> : <Pending failed={failed} />}
     </>

@@ -12,9 +12,9 @@ const Findings = lazy(() => import('./Findings'))
 /** How the project was built, one checkable fact per point. */
 const builtPoints = (checks: string): [string, string][] => [
   ['25.7M flights cleaned', 'US airline records from January 2023 to August 2026, cleaned with dbt and DuckDB and tested for errors.'],
-  ['Plan locked first', 'The analysis plan was locked and tagged before any results. Every later change is logged with its reason.'],
-  ['Checked for leaks', 'Every forecast was checked for information leaks, so it uses only what was known when it was made.'],
-  ['2026 tested once', 'The model learned from 2023-24 and was fine-tuned on 2025. Flights from 2026 stayed untouched until one final test.'],
+  ['Plan locked first', 'The analysis plan was locked before any results. Every later change is logged with its reason.'],
+  ['No peeking at the future', 'Every forecast was checked to make sure it uses only what was known when it was made.'],
+  ['Tested once on 2026', 'The model learned from 2023-24 and was tuned on 2025. Flights from 2026 stayed untouched until one final test.'],
   [checks, 'R, a second programming language, rebuilt the key results independently: flight counts, departure curves and the time-of-day comparison.'],
 ]
 
@@ -63,7 +63,7 @@ export default function Overview() {
             .
           </p>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-faint">
-            Compared with a simple average of past flights, on{' '}
+            That is compared with a simple average of past flights, tested on{' '}
             {average ? <Num>{count(average.test_flights)}</Num> : 'the'} flights from 2026.
           </p>
         </div>
@@ -112,8 +112,8 @@ export default function Overview() {
         </p>
         <div>
           <p>
-            Each flight gets two forecasts: one 7 days before and one 3 hours before. Both give the chance of leaving under 30 minutes
-            late, leaving 30+ minutes late, or being cancelled. They were tested on flights from 2026 that the model had never seen.
+            Each flight gets a week-ahead forecast (7 days before) and a day-of forecast (3 hours before). Both give the chance of leaving
+            under 30 min late, leaving 30+ min late, or being cancelled. They were tested on flights from 2026 that the model had never seen.
           </p>
           <p className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <Link to="/flights" className="border-b border-accent pb-1 text-ink hover:text-accent">Look up 2026 flights</Link>

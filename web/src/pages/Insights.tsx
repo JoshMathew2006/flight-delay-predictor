@@ -7,7 +7,7 @@ import { hourLabel, MONTHS, WEEKDAYS } from '../lib/time'
 
 type Measure = 'on_time_pct' | 'late_30_pct' | 'cancelled_pct'
 const MEASURES: [Measure, string][] = [
-  ['on_time_pct', 'On time (under 15 min)'],
+  ['on_time_pct', 'On time (under 15 min late)'],
   ['late_30_pct', '30+ min late'],
   ['cancelled_pct', 'Cancelled'],
 ]
@@ -52,14 +52,14 @@ const FEATURES: Record<string, string> = {
   FIRST_FLIGHT_OF_DAY: "Plane's first flight of day",
   TURNAROUND_MIN: 'Time between flights',
   PREV_ARRIVED_BY_CUTOFF: 'Previous flight has arrived',
-  PREV_DEP_DELAY_KNOWN: 'Previous flight left late',
-  PREV_ARR_DELAY_KNOWN: 'Previous flight arrived late',
+  PREV_DEP_DELAY_KNOWN: "Previous flight's departure delay",
+  PREV_ARR_DELAY_KNOWN: "Previous flight's arrival delay",
   EARLIER_FLIGHTS_TODAY: 'Earlier flights that day',
   EARLIER_MAX_DEP_DELAY_KNOWN: "Plane's worst delay that day",
   ORIGIN_NOT_DEP15_RATE_3H: 'Airport, past 3 hours: 15+ min late',
   ORIGIN_NOT_DEP30_RATE_3H: 'Airport, past 3 hours: 30+ min late',
-  PREV_ORIGIN_NOT_DEP15_RATE_3H: 'Last airport: 15+ min late',
-  PREV_ORIGIN_NOT_DEP30_RATE_3H: 'Last airport: 30+ min late',
+  PREV_ORIGIN_NOT_DEP15_RATE_3H: 'Previous airport, past 3 hours: 15+ min late',
+  PREV_ORIGIN_NOT_DEP30_RATE_3H: 'Previous airport, past 3 hours: 30+ min late',
 }
 const featureName = (code: string) => FEATURES[code] ?? code
 
@@ -73,7 +73,7 @@ function SplitSection({ data }: { data: Data }) {
       intro={
         <>
           Cancelled flights went from <Num className="text-ink">{pct(first.cancelled_pct)}</Num> of all flights in 2023-24 to{' '}
-          <Num className="text-ink">{pct(last.cancelled_pct)}</Num> in 2026. Delays of 30+ minutes went from{' '}
+          <Num className="text-ink">{pct(last.cancelled_pct)}</Num> in 2026. The share leaving 30+ min late went from{' '}
           <Num className="text-ink">{pct(first.late_30_pct)}</Num> to <Num className="text-ink">{pct(last.late_30_pct)}</Num>.
         </>
       }
@@ -117,11 +117,11 @@ function GroupSection({ data, index }: { data: Data; index: Index }) {
   return (
     <Section
       eyebrow="Who, where and when"
-      title="Which flights run late? 2023‑24 (learned from)"
+      title="Which flights ran late in 2023‑24?"
       intro={
         <>
-          Delays of 30+ minutes were most common for {label(worst.level)} (<Num className="text-ink">{pct(worst.late_30_pct)}</Num>) and
-          least common for {label(best.level)} (<Num className="text-ink">{pct(best.late_30_pct)}</Num>).
+          {label(worst.level)} had the highest share of flights leaving 30+ min late (<Num className="text-ink">{pct(worst.late_30_pct)}</Num>
+          ). {label(best.level)} had the lowest (<Num className="text-ink">{pct(best.late_30_pct)}</Num>).
         </>
       }
     >
@@ -158,11 +158,11 @@ function RouteSection({ data, index }: { data: Data; index: Index }) {
   return (
     <Section
       eyebrow="Routes"
-      title="Best and worst routes, 2023‑24 (learned from)"
+      title="Best and worst routes in 2023‑24"
       intro={
         <>
           {index.airports[worst.origin]} to {place(index, worst.dest)} was the worst, with{' '}
-          <Num className="text-ink">{pct(worst.disrupted_pct)}</Num> of flights 30+ minutes late or cancelled.{' '}
+          <Num className="text-ink">{pct(worst.disrupted_pct)}</Num> of flights 30+ min late or cancelled.{' '}
           {index.airports[best.origin]} to {place(index, best.dest)} was the best, at{' '}
           <Num className="text-ink">{pct(best.disrupted_pct)}</Num>.
         </>
@@ -172,8 +172,8 @@ function RouteSection({ data, index }: { data: Data; index: Index }) {
         {lists.map(({ name, rows }) => (
           <Figure
             key={name}
-            read="Longer line = more flights late or cancelled. Both charts use the same scale."
-            title={`${name === 'worst' ? 'Worst' : 'Best'} ${rows.length}: 30+ min late or cancelled`}
+            read="Longer line = more flights 30+ min late or cancelled. Both charts use the same scale."
+            title={`${rows.length} ${name} routes: 30+ min late or cancelled`}
             sub={<>{name === 'worst' ? 'Highest' : 'Lowest'}: <span className="text-accent">{index.airports[rows[0].origin]} to {place(index, rows[0].dest)}</span></>}
           >
             <DotRows mono labelWidth="4.5rem" max={max} highlight={`${rows[0].origin}\u2192${rows[0].dest}`} rows={rows.map((r) => ({ label: `${r.origin}\u2192${r.dest}`, value: r.disrupted_pct, flights: r.flights }))} />
@@ -181,7 +181,7 @@ function RouteSection({ data, index }: { data: Data; index: Index }) {
         ))}
       </div>
       <TableToggle
-        head={['Route', 'To', ...RATE_HEAD, 'Late or cancelled']}
+        head={['Route', 'To', ...RATE_HEAD, '30+ min late or cancelled']}
         text={[1]}
         rows={data.routes.map((r) => [<Num>{r.origin}→{r.dest}</Num>, place(index, r.dest), ...rateCells(r), pct(r.disrupted_pct)])}
       />
@@ -199,10 +199,10 @@ function ImportanceSection({ data }: { data: Data }) {
   return (
     <Section
       eyebrow="Inside the model"
-      title="What the forecasts pay attention to (feature importance)"
+      title="What the forecasts rely on (feature importance)"
       intro={
         <>
-          Lines show each item's share of influence. The week-ahead forecast relies most on "{featureName(early.feature)}" (
+          Each line shows one item's share of the total influence. The week-ahead forecast relies most on "{featureName(early.feature)}" (
           <Num className="text-ink">{pct(early.gain_pct, 0)}</Num>). The day-of forecast relies most on "{featureName(sameDay.feature)}" (
           <Num className="text-ink">{pct(sameDay.gain_pct, 0)}</Num>).
         </>
@@ -210,7 +210,7 @@ function ImportanceSection({ data }: { data: Data }) {
     >
       <div className="grid gap-x-20 gap-y-14 lg:grid-cols-2">
         {models.map(({ title, rows }) => (
-          <Figure key={title} read="Longer line = the forecast leans on it more." title={`Top 10: ${title}`} sub={<>Most influence: <span className="text-accent">{featureName(rows[0].feature)}</span></>}>
+          <Figure key={title} read="Longer line = the forecast relies on it more." title={`Top 10: ${title}`} sub={<>Most influence: <span className="text-accent">{featureName(rows[0].feature)}</span></>}>
             <DotRows labelWidth="clamp(8.5rem, 38%, 12rem)" highlight={featureName(rows[0].feature)} rows={rows.map((r) => ({ label: featureName(r.feature), value: r.gain_pct }))} />
           </Figure>
         ))}
@@ -238,7 +238,7 @@ function CurveSection({ data }: { data: Data }) {
   return (
     <Section
       eyebrow="Waiting time"
-      title="How long flights wait to leave, 2023‑24 (learned from)"
+      title="How long flights waited to leave in 2023‑24"
       intro={
         <>
           Thirty minutes after their scheduled time, <Num className="text-ink">{pct(at30[slowest.key])}</Num> of {name(slowest)} flights had still not
@@ -250,7 +250,7 @@ function CurveSection({ data }: { data: Data }) {
         <DepartureCurves rows={data.km} height={480} />
       </Figure>
       <TableToggle
-        head={['Minutes after scheduled time', ...BLOCKS.map((b) => `${b.label} (${b.hours})`)]}
+        head={['Minutes after scheduled departure', ...BLOCKS.map((b) => `${b.label} (${b.hours})`)]}
         rows={data.km.filter((r) => r.minute % 15 === 0).map((r) => [<Num>{r.minute}</Num>, ...BLOCKS.map((b) => pct(r[b.key]))])}
       />
       <Note>Each line follows flights scheduled in one part of the day (Kaplan-Meier curves). Cancelled flights never leave, so the lines never reach zero.</Note>
@@ -264,8 +264,8 @@ export default function Insights() {
   return (
     <>
       <PageTitle eyebrow="Background · exploratory" title="Insights">
-        This page shows when, where and with whom flights run late, and what the forecasts pay attention to. It helps explain the results,
-        but it was added after the final test, so treat it as background (exploratory analysis).
+        See when, where and on which airlines flights run late, and what the forecasts rely on. This page was added after the final test, so
+        treat it as background (exploratory analysis).
       </PageTitle>
       {insights.data && index.data ? (
         <>

@@ -290,7 +290,7 @@ export function TrendLine({ rows, worst = 'highest' }: { rows: DotRow[]; worst?:
           content={({ active, payload }) => {
             const row = payload?.[0]?.payload as DotRow | undefined
             if (!active || !row) return null
-            return <TipBox title={row.label} lines={[['Share', pct(row.value)], ['Flights', count(row.flights ?? 0)]]} />
+            return <TipBox title={row.label} lines={[['Share of flights', pct(row.value)], ['Flights', count(row.flights ?? 0)]]} />
           }}
         />
         <Area dataKey="value" type="linear" stroke="none" fill={ACCENT} fillOpacity={0.07} activeDot={false} {...still} />
@@ -481,7 +481,7 @@ export function DepartureCurves({ rows, height = 420 }: { rows: KmRow[]; height?
           content={({ active, payload }) => {
             const row = payload?.[0]?.payload as KmRow | undefined
             if (!active || !row) return null
-            return <TipBox title={<><Num>{row.minute}</Num> min after schedule</>} lines={BLOCKS.map((b) => [b.label, pct(row[b.key])])} />
+            return <TipBox title={<><Num>{row.minute}</Num> min after scheduled departure</>} lines={BLOCKS.map((b) => [b.label, pct(row[b.key])])} />
           }}
         />
         <ReferenceLine x={30} stroke={GRAY} strokeDasharray="2 3" />
@@ -489,7 +489,7 @@ export function DepartureCurves({ rows, height = 420 }: { rows: KmRow[]; height?
           <Line key={b.key} dataKey={b.key} type="stepAfter" stroke={b.color} strokeWidth={1.75} strokeDasharray={b.dash} dot={false} activeDot={false} {...still} />
         ))}
         <ReferenceDot x={30} y={at30.MORNING} r={3.5} fill={LIGHT} stroke="none" />
-        <Remark x={30} y={at30.EVENING} lines={[`30 min on, ${pct(at30.EVENING)} of evening`, `and ${pct(at30.MORNING)} of morning`, 'flights still wait']} />
+        <Remark x={30} y={at30.EVENING} lines={[`After 30 min, ${pct(at30.EVENING)} of evening`, `and ${pct(at30.MORNING)} of morning`, 'flights still wait']} />
         <SeriesLabels side="start" items={BLOCKS.map((b) => ({ at: rows[0][b.key], label: b.label, detail: b.hours, color: b.key === 'EVENING' ? ACCENT : LIGHT }))} />
       </LineChart>
     </ResponsiveContainer>
