@@ -65,8 +65,8 @@ export function OutcomeKey() {
           {OUTCOME_LABEL[outcome]}
         </li>
       ))}
-      <li className="flex items-center gap-2"><HighRisk hit /> and was late or cancelled</li>
-      <li className="flex items-center gap-2"><HighRisk hit={false} /> but left under 30 min late</li>
+      <li className="flex w-full items-center gap-2"><HighRisk hit /> = day-of risk 30%+, and it was late or cancelled (hit)</li>
+      <li className="flex w-full items-center gap-2"><HighRisk hit={false} /> = day-of risk 30%+, but it left under 30 min late (false alarm)</li>
     </ul>
   )
 }
