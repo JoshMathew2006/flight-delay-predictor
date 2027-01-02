@@ -55,8 +55,8 @@ export default function Overview() {
             How early can you tell if your flight will be delayed?
           </h1>
           <p className="mt-7 max-w-lg text-lg leading-relaxed text-ink">
-            A week ahead, barely. Three hours ahead, much better: the day-of forecast, which knows where the plane is and how the
-            airport is running, cuts error{' '}
+            A week ahead, barely. Three hours ahead, much better: the day-of forecast, which uses the plane's earlier flight
+            and how the airport is running, cuts error{' '}
             <span className="font-mono text-accent">
               <CountUp value={average && dayOf ? 100 * (1 - dayOf.brier / average.brier) : ERROR_CUT} format={(v) => pct(v, 0)} />
             </span>
@@ -108,7 +108,7 @@ export default function Overview() {
       <div className="grid gap-x-20 gap-y-6 holo-rule border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
         <p className="text-xl leading-relaxed text-ink">
           This site shows how well a computer model can forecast late and cancelled flights from Newark, JFK, LaGuardia and
-          Philadelphia. A reliable forecast helps you decide on the day whether to leave extra time or make a backup plan.
+          Philadelphia. A good day-of forecast helps you decide on the day whether to leave extra time or make a backup plan.
         </p>
         <div>
           <p>
