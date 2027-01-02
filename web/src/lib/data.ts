@@ -29,7 +29,7 @@ export interface Index {
   miles: Record<string, Record<string, number>>
   firstDate: string
   lastDate: string
-  /** The day with the most cancellations at Newark. The Flights page opens on it. */
+  /** A stormy day with mixed outcomes. The Flights page opens on it. */
   defaultDate: string
   minRouteFlights: number
 }

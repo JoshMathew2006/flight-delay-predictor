@@ -7,8 +7,8 @@ import { airlineName, clock, count, MODEL_LABEL, OUTCOME_LABEL, OUTCOMES, pct, p
 
 const REASONS: Record<string, string> = { A: 'airline', B: 'weather', C: 'air traffic control', D: 'security' }
 
-const longDate = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' })
+const shortDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })
 
 function whatHappened(flight: FlightRow) {
   const [, , , , , , , , outcome, depTime, delay, reason, diverted] = flight
@@ -147,7 +147,6 @@ function Browser({ index }: { index: Index }) {
   const byAirline = airlines.includes(airline) ? airline : ''
   const byDest = dests.includes(dest) ? dest : ''
   const shown = data?.filter((f) => (!byAirline || f[1] === byAirline) && (!byDest || f[2] === byDest))
-  const cancelled = data?.filter((f) => f[8] === 2).length ?? 0
   const go = (airport: string, day: string) => setParams({ airport, date: day }, { replace: true })
 
   return (
@@ -185,12 +184,9 @@ function Browser({ index }: { index: Index }) {
             options={[['', 'All destinations'], ...dests.map((code): [string, string] => [code, `${place(index, code)} (${code})`])]}
           />
         </div>
-        {!valid && data && (
+        {!valid && (
           <p className="mt-8 text-ink">
-            Showing a stormy day; pick any date. <span className="text-muted">
-              <Num>{count(cancelled)}</Num> of <Num>{count(data.length)}</Num> flights from {index.airports[origin]} were cancelled on {longDate(date)}
-              {origin === 'EWR' && ', the most of any day in the 2026 data'}.
-            </span>
+            Showing {shortDate(date)}, a stormy day with many cancellations. Most days are calmer; pick any date.
           </p>
         )}
       </div>

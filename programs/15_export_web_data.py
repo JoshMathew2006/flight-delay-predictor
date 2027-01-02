@@ -20,6 +20,10 @@ PREDICTIONS = "output/test_predictions.parquet"
 OUT = Path("output")
 WEB = Path("web/public/data")
 MIN_ROUTE_FLIGHTS = 100
+# The Flights page opens on this day. It was picked by hand: a stormy day with a mix of outcomes, so
+# visitors see both hits and misses. On the worst day (2026-02-23) every Newark flight was cancelled,
+# which would show only hits among the flagged flights.
+DEFAULT_DATE = "2026-01-26"
 
 AIRPORTS = {"EWR": "Newark", "JFK": "New York JFK", "LGA": "LaGuardia", "PHL": "Philadelphia"}
 AIRLINES = {"AA": "American", "AS": "Alaska", "B6": "JetBlue", "DL": "Delta", "F9": "Frontier",
@@ -75,15 +79,6 @@ def load_flights(con):
     return n
 
 
-def most_cancelled_day(origin="EWR"):
-    """The day with the most cancelled flights at one airport, from the exported flight files.
-    The Flights page opens on it."""
-    outcome = FLIGHT_FIELDS.index("outcome")
-    cancelled = {path.stem: sum(f[outcome] == 2 for f in json.loads(path.read_text(encoding="utf-8")))
-                 for path in sorted((WEB / "flights" / origin).glob("*.json"))}
-    return max(cancelled, key=cancelled.get)
-
-
 def export_index(con):
     cities = airportsdata.load("IATA")
     first, last = con.execute("SELECT min(FL_DATE), max(FL_DATE) FROM flights").fetchone()
@@ -97,7 +92,7 @@ def export_index(con):
         "airports": AIRPORTS, "airlines": AIRLINES,
         "cities": {d: cities[d]["city"] for d in dests if d in cities},
         "miles": miles, "firstDate": str(first), "lastDate": str(last),
-        "defaultDate": most_cancelled_day(),
+        "defaultDate": DEFAULT_DATE,
         "minRouteFlights": MIN_ROUTE_FLIGHTS,
         "flightFields": FLIGHT_FIELDS, "cellFields": CELL_FIELDS,
     })
@@ -180,10 +175,10 @@ def export_routes(con):
 def main():
     con = duckdb.connect()
     n = load_flights(con)
+    export_index(con)
     export_results()
     export_insights()
     days = export_flights(con)
-    export_index(con)  # reads the flight files written just above
     routes = export_routes(con)
     files = [p for p in WEB.rglob("*") if p.is_file()]
     size = sum(p.stat().st_size for p in files)
