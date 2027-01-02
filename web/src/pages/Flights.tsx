@@ -222,7 +222,7 @@ export default function Flights() {
   return (
     <>
       <PageTitle eyebrow="Look up · January to August 2026" title="Flights">
-        Pick an airport and a day in 2026 to see what each flight's forecasts said and what really happened, hits and false alarms alike.
+        Pick an airport and a day in 2026 to see what each flight's forecasts said and what really happened, hits, misses and false alarms.
       </PageTitle>
       {data ? <Browser index={data} /> : <Pending failed={failed} />}
     </>

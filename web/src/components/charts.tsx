@@ -489,7 +489,7 @@ export function DepartureCurves({ rows, height = 420 }: { rows: KmRow[]; height?
           <Line key={b.key} dataKey={b.key} type="stepAfter" stroke={b.color} strokeWidth={1.75} strokeDasharray={b.dash} dot={false} activeDot={false} {...still} />
         ))}
         <ReferenceDot x={30} y={at30.MORNING} r={3.5} fill={LIGHT} stroke="none" />
-        <Remark x={30} y={at30.EVENING} lines={[`After 30 min, ${pct(at30.EVENING)} of evening`, `and ${pct(at30.MORNING)} of morning`, 'flights still wait']} />
+        <Remark x={30} y={at30.EVENING} lines={[`After 30 min, ${pct(at30.EVENING)} of evening`, `and ${pct(at30.MORNING)} of morning`, 'flights are still waiting']} />
         <SeriesLabels side="start" items={BLOCKS.map((b) => ({ at: rows[0][b.key], label: b.label, detail: b.hours, color: b.key === 'EVENING' ? ACCENT : LIGHT }))} />
       </LineChart>
     </ResponsiveContainer>

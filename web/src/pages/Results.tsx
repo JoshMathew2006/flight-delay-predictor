@@ -15,10 +15,9 @@ const ROLES: Record<string, string> = {
 const versus = (c: { model: Model; comparison: Model }) => (
   <><Label text={MODEL_LABEL[c.model]} /><br /><span className="text-muted">vs</span> <Label text={MODEL_LABEL[c.comparison]} /></>
 )
-const EXTRA = <span className="text-faint">Extra test</span>
-/** Did the percentages hold up? The extra test is labeled, not graded. */
+/** Did the percentages hold up? The extra test is labeled as one. */
 const heldUp = (p: Data['pass'][number]) =>
-  p.model === 'early_sensitivity' ? EXTRA : OUTCOMES.every((o) => p[`good_deciles_${o}`] >= 8) ? 'Yes' : 'Partly'
+  (OUTCOMES.every((o) => p[`good_deciles_${o}`] >= 8) ? 'Yes' : 'Partly') + (p.model === 'early_sensitivity' ? ' (extra test)' : '')
 
 function Accuracy({ data }: { data: Data }) {
   return (
@@ -69,7 +68,7 @@ function Ranking({ data }: { data: Data }) {
       title="Ranking accuracy (AUC)"
       intro={
         <>
-          How well each forecast tells apart the flights that had an outcome from those that did not. 0.5 is a coin flip and 1 is perfect.
+          How well each forecast tells apart the flights that had that outcome (for example, were cancelled) from those that did not. 0.5 is a coin flip and 1 is perfect.
           For cancellations, the day-of forecast scores{' '}
           <Num className="text-accent">{auc('same_day', 'CANCELLED').toFixed(2)}</Num>.
         </>
@@ -111,7 +110,7 @@ function Calibration({ data }: { data: Data }) {
           rows={data.pass.map((p) => [
             <Label text={MODEL_LABEL[p.model]} />,
             `${OUTCOMES.map((o) => p[`good_deciles_${o}`]).join(' / ')} of 10`,
-            heldUp(p),
+            <Label text={heldUp(p)} />,
           ])}
         />
       </div>
@@ -193,7 +192,7 @@ export default function Results() {
     <>
       <PageTitle eyebrow="The test · 2026" title="Results">
         <p className="text-ink">
-          Both forecasts, and one extra test, beat their comparison on 2026 flights the model had never seen. The day-of forecast cut error
+          Both forecasts beat their comparison on 2026 flights the model had never seen, and so did one extra test. The day-of forecast cut error
           19% compared with the simple average.
         </p>
         <p className="mt-4 text-base">

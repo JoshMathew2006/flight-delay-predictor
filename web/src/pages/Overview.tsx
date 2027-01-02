@@ -24,7 +24,7 @@ const GLOSSARY: [string, string, string][] = [
   ['Likely range', '95% confidence interval', 'A range showing how much a result could shift by chance, because some days are much worse than others.'],
   ['Pace of leaving', 'hazard ratio', 'How quickly one group of waiting flights leaves compared with another. 1 means the same pace. Below 1 means slower.'],
   ['Waiting curve', 'Kaplan-Meier curve', 'A line showing what share of flights is still waiting to leave as the minutes pass.'],
-  ['Simple average', 'baseline', 'The comparison to beat. It uses only past rates for the same airport, airline and time of day.'],
+  ['Simple average', "baseline, shown as 'comparison'", 'The comparison to beat. It uses only past rates for the same airport, airline and time of day.'],
   ['2023-24, 2025 and 2026', 'training, tuning and test data', 'The model learned from 2023-24, was tuned on 2025, and was tested on 2026.'],
   ['The model', 'LightGBM', 'A program that combines many small yes-or-no rules, learned from past flights, into one forecast.'],
   ['Influence', 'gain', 'How much a piece of information helped the model while it was learning.'],
@@ -34,7 +34,7 @@ const GLOSSARY: [string, string, string][] = [
 const START: [string, string, string][] = [
   ['/flights', 'See a real day of flights', 'Flights'],
   ['/results', 'How accurate is it?', 'Results'],
-  ['/insights', 'What drives delays?', 'Insights'],
+  ['/insights', 'When and where are delays worst?', 'Insights'],
 ]
 
 /** Shown until results.json loads, so the headline is complete from the first paint. Same final result. */
@@ -63,7 +63,7 @@ export default function Overview() {
             .
           </p>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-faint">
-            That is compared with a simple average of past flights, tested on{' '}
+            Compared with a simple average of past flights, tested on{' '}
             {average ? <Num>{count(average.test_flights)}</Num> : 'the'} flights from 2026.
           </p>
         </div>
@@ -72,10 +72,10 @@ export default function Overview() {
 
       <nav aria-label="Start here" className="border-t border-line pb-14 pt-8 sm:pb-20">
         <Eyebrow>Start here</Eyebrow>
-        <ul className="mt-4 grid gap-x-10 sm:grid-cols-3">
+        <ul className="mt-4 grid gap-x-10 sm:grid-cols-[1fr_1fr_1.2fr]">
           {START.map(([to, question, page]) => (
             <li key={to}>
-              <Link to={to} className="group flex items-baseline justify-between gap-4 border-b border-line py-4 hover:border-accent hover:text-accent">
+              <Link to={to} className="group flex h-full items-baseline justify-between gap-4 border-b border-line py-4 hover:border-accent hover:text-accent">
                 <span className="font-medium">{question}</span>
                 <span className="whitespace-nowrap text-sm text-muted group-hover:text-accent">{page} <span aria-hidden>→</span></span>
               </Link>
@@ -108,7 +108,7 @@ export default function Overview() {
       <div className="grid gap-x-20 gap-y-6 holo-rule border-t border-line py-14 leading-relaxed text-muted sm:py-20 lg:grid-cols-2">
         <p className="text-xl leading-relaxed text-ink">
           This site shows how well a computer model can forecast late and cancelled flights from Newark, JFK, LaGuardia and
-          Philadelphia. An honest forecast helps you decide on the day whether to leave extra time or make a backup plan.
+          Philadelphia. A reliable forecast helps you decide on the day whether to leave extra time or make a backup plan.
         </p>
         <div>
           <p>

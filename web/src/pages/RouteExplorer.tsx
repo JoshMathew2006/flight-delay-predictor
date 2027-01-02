@@ -123,7 +123,8 @@ export default function RouteExplorer() {
     <>
       <PageTitle eyebrow="By hour and weekday · 2026" title="Route Explorer">
         This page shows which hours and weekdays the forecasts rated riskiest on each route. When you
-        are planning a trip, use the week-ahead line. The day-of line shows how risk looked on the day, which you cannot know in advance.
+        are planning a trip, use the week-ahead line. The day-of line shows how risk looked 3 hours before departure, which you
+        can't see when booking.
       </PageTitle>
       {data ? <Explorer index={data} /> : <Pending failed={failed} />}
     </>

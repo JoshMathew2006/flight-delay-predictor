@@ -73,8 +73,8 @@ function SplitSection({ data }: { data: Data }) {
       intro={
         <>
           Cancelled flights went from <Num className="text-ink">{pct(first.cancelled_pct)}</Num> of all flights in 2023-24 to{' '}
-          <Num className="text-ink">{pct(last.cancelled_pct)}</Num> in 2026. The share leaving 30+ min late went from{' '}
-          <Num className="text-ink">{pct(first.late_30_pct)}</Num> to <Num className="text-ink">{pct(last.late_30_pct)}</Num>.
+          <Num className="text-ink">{pct(last.cancelled_pct)}</Num> in 2026. The share leaving 30+ min late barely changed
+          (<Num className="text-ink">{pct(first.late_30_pct)}</Num> to <Num className="text-ink">{pct(last.late_30_pct)}</Num>).
         </>
       }
     >
@@ -232,17 +232,14 @@ function ImportanceSection({ data }: { data: Data }) {
 
 function CurveSection({ data }: { data: Data }) {
   const at30 = data.km.find((r) => r.minute === 30)!
-  const ranked = [...BLOCKS].sort((a, b) => at30[b.key] - at30[a.key])
-  const [slowest, fastest] = [ranked[0], ranked[ranked.length - 1]]
-  const name = (block: (typeof BLOCKS)[number]) => block.key.toLowerCase()
   return (
     <Section
       eyebrow="Waiting time"
       title="How long flights waited to leave in 2023‑24"
       intro={
         <>
-          Thirty minutes after their scheduled time, <Num className="text-ink">{pct(at30[slowest.key])}</Num> of {name(slowest)} flights had still not
-          left, against <Num className="text-ink">{pct(at30[fastest.key])}</Num> of {name(fastest)} flights.
+          Thirty minutes after their scheduled time, <Num className="text-ink">{pct(at30.EVENING)}</Num> of evening flights had still not
+          left, against <Num className="text-ink">{pct(at30.MORNING)}</Num> of morning flights.
         </>
       }
     >
